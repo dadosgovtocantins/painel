@@ -63,7 +63,7 @@
       "titulo": "Exportações",
       "unidade": "US$ mi",
       "casas": 1,
-      "escala": 1e-6,
+      "escala": 1e-06,
       "sentido": "maior_melhor",
       "fonte": "Comex Stat (FOB)",
       "ind": "exportacoes_comex"
@@ -408,6 +408,89 @@
       }
      }
     ]
+   },
+   {
+    "id": "meio_ambiente",
+    "nome": "Meio ambiente",
+    "icone": "ph-tree",
+    "itens": [
+     {
+      "id": "focos_calor_recentes",
+      "titulo": "Focos de calor (últimos 7 dias)",
+      "unidade": "focos",
+      "sentido": "menor_melhor",
+      "fonte": "INPE/BDQueimadas",
+      "periodicidade_dado": "diaria",
+      "frequencia_atualizacao": "diaria",
+      "relativoPorArea": "100km2",
+      "varBaseMin": 5,
+      "ind": "focos_calor_recentes"
+     },
+     {
+      "id": "focos_queimadas",
+      "titulo": "Focos de queimada no ano",
+      "unidade": "focos",
+      "sentido": "menor_melhor",
+      "fonte": "INPE/BDQueimadas (sat. ref.)",
+      "periodicidade_dado": "mensal",
+      "frequencia_atualizacao": "diaria",
+      "relativoPorArea": "100km2",
+      "varBaseMin": 5,
+      "ind": "focos_queimadas"
+     },
+     {
+      "id": "alertas_desmatamento",
+      "titulo": "Alertas de desmatamento (DETER)",
+      "unidade": "ha",
+      "casas": 1,
+      "sentido": "menor_melhor",
+      "fonte": "INPE/TerraBrasilis (DETER)",
+      "periodicidade_dado": "mensal",
+      "frequencia_atualizacao": "diaria",
+      "relativoPorArea": "pct_ha",
+      "varBaseMin": 50,
+      "ind": "alertas_desmatamento"
+     },
+     {
+      "id": "area_queimada_anual",
+      "titulo": "Área queimada consolidada (1985–2025)",
+      "unidade": "ha",
+      "casas": 0,
+      "sentido": "menor_melhor",
+      "fonte": "MapBiomas Fogo (Col. 11)",
+      "periodicidade_dado": "anual",
+      "frequencia_atualizacao": "mensal",
+      "relativoPorArea": "pct_ha",
+      "varBaseMin": 50,
+      "ind": "area_queimada_anual"
+     },
+     {
+      "id": "cadastro_ambiental_rural",
+      "titulo": "Cadastro Ambiental Rural (CAR)",
+      "unidade": "imóveis",
+      "fonte": "SEMARH-TO (SIGCAR)",
+      "orgao": "SEMARH-TO",
+      "descricao": "SIGCAR estadual exige login; consulta de imóveis rurais na fonte oficial.",
+      "link": {
+       "id_fonte": "TO-AMB-05",
+       "url": "https://sigcar.semarh.to.gov.br/",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "cigma_meio_ambiente",
+      "titulo": "CIGMA — Painel ambiental e áreas protegidas",
+      "unidade": "",
+      "fonte": "SEMARH-TO (CIGMA)",
+      "orgao": "SEMARH-TO",
+      "descricao": "Centro de Inteligência Geográfica (SEMARH-TO/UFT) com recortes de TIs, UCs e bacias.",
+      "link": {
+       "id_fonte": "TO-AMB-06",
+       "url": "https://cigma.to.gov.br/",
+       "tipo": "externa"
+      }
+     }
+    ]
    }
   ]
  },
@@ -475,7 +558,7 @@
       "titulo": "Exportações municipais",
       "unidade": "US$ mi",
       "casas": 1,
-      "escala": 1e-6,
+      "escala": 1e-06,
       "sentido": "maior_melhor",
       "fonte": "Comex Stat (FOB) · total dos municípios do Tocantins",
       "ind": "exportacoes_comex"
@@ -775,6 +858,89 @@
       }
      }
     ]
+   },
+   {
+    "id": "meio_ambiente",
+    "nome": "Meio ambiente",
+    "icone": "ph-tree",
+    "itens": [
+     {
+      "id": "focos_calor_recentes",
+      "titulo": "Focos de calor (últimos 7 dias)",
+      "unidade": "focos",
+      "sentido": "menor_melhor",
+      "fonte": "INPE/BDQueimadas",
+      "periodicidade_dado": "diaria",
+      "frequencia_atualizacao": "diaria",
+      "relativoPorArea": "100km2",
+      "varBaseMin": 5,
+      "ind": "focos_calor_recentes"
+     },
+     {
+      "id": "focos_queimadas",
+      "titulo": "Focos de queimada no ano",
+      "unidade": "focos",
+      "sentido": "menor_melhor",
+      "fonte": "INPE/BDQueimadas (sat. ref.)",
+      "periodicidade_dado": "mensal",
+      "frequencia_atualizacao": "diaria",
+      "relativoPorArea": "100km2",
+      "varBaseMin": 5,
+      "ind": "focos_queimadas"
+     },
+     {
+      "id": "alertas_desmatamento",
+      "titulo": "Alertas de desmatamento (DETER)",
+      "unidade": "ha",
+      "casas": 1,
+      "sentido": "menor_melhor",
+      "fonte": "INPE/TerraBrasilis (DETER)",
+      "periodicidade_dado": "mensal",
+      "frequencia_atualizacao": "diaria",
+      "relativoPorArea": "pct_ha",
+      "varBaseMin": 50,
+      "ind": "alertas_desmatamento"
+     },
+     {
+      "id": "area_queimada_anual",
+      "titulo": "Área queimada consolidada (1985–2025)",
+      "unidade": "ha",
+      "casas": 0,
+      "sentido": "menor_melhor",
+      "fonte": "MapBiomas Fogo (Col. 11)",
+      "periodicidade_dado": "anual",
+      "frequencia_atualizacao": "mensal",
+      "relativoPorArea": "pct_ha",
+      "varBaseMin": 50,
+      "ind": "area_queimada_anual"
+     },
+     {
+      "id": "cadastro_ambiental_rural",
+      "titulo": "Cadastro Ambiental Rural (CAR)",
+      "unidade": "imóveis",
+      "fonte": "SEMARH-TO (SIGCAR)",
+      "orgao": "SEMARH-TO",
+      "descricao": "SIGCAR estadual exige login; consulta de imóveis rurais na fonte oficial.",
+      "link": {
+       "id_fonte": "TO-AMB-05",
+       "url": "https://sigcar.semarh.to.gov.br/",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "cigma_meio_ambiente",
+      "titulo": "CIGMA — Painel ambiental e áreas protegidas",
+      "unidade": "",
+      "fonte": "SEMARH-TO (CIGMA)",
+      "orgao": "SEMARH-TO",
+      "descricao": "Centro de Inteligência Geográfica (SEMARH-TO/UFT) com recortes de TIs, UCs e bacias.",
+      "link": {
+       "id_fonte": "TO-AMB-06",
+       "url": "https://cigma.to.gov.br/",
+       "tipo": "externa"
+      }
+     }
+    ]
    }
   ]
  },
@@ -954,7 +1120,7 @@
      "titulo": "Exportações municipais",
      "unidade": "US$ mi",
      "casas": 1,
-     "escala": 1e-6,
+     "escala": 1e-06,
      "sentido": "maior_melhor",
      "fonte": "Comex Stat (FOB) · total dos municípios do Tocantins",
      "ind": "exportacoes_comex"
@@ -1311,6 +1477,115 @@
      "link": {
       "id_fonte": "TO-TUR-01",
       "url": "https://observatorio.turismo.to.gov.br/indicadores",
+      "tipo": "externa"
+     }
+    }
+   ]
+  },
+  {
+   "sigla": "INPE",
+   "nome": "Instituto Nacional de Pesquisas Espaciais",
+   "esfera": "Federal",
+   "maturidade": {
+    "nivel": "Avançado",
+    "pct": 100,
+    "fontes": "3 fontes abertas · 0 apenas-link (grau A)",
+    "desc": "CSVs abertos do Programa Queimadas (BDQueimadas) e WFS JSON público do TerraBrasilis (DETER Cerrado e Amazônia)."
+   },
+   "itens": [
+    {
+     "titulo": "Focos de calor (últimos 7 dias)",
+     "unidade": "focos",
+     "sentido": "menor_melhor",
+     "fonte": "INPE/BDQueimadas",
+     "periodicidade_dado": "diaria",
+     "frequencia_atualizacao": "diaria",
+     "relativoPorArea": "100km2",
+     "varBaseMin": 5,
+     "ind": "focos_calor_recentes"
+    },
+    {
+     "titulo": "Focos de queimada no ano",
+     "unidade": "focos",
+     "sentido": "menor_melhor",
+     "fonte": "INPE/BDQueimadas (sat. ref.)",
+     "periodicidade_dado": "mensal",
+     "frequencia_atualizacao": "diaria",
+     "relativoPorArea": "100km2",
+     "varBaseMin": 5,
+     "ind": "focos_queimadas"
+    },
+    {
+     "titulo": "Alertas de desmatamento (DETER)",
+     "unidade": "ha",
+     "casas": 1,
+     "sentido": "menor_melhor",
+     "fonte": "INPE/TerraBrasilis (DETER)",
+     "periodicidade_dado": "mensal",
+     "frequencia_atualizacao": "diaria",
+     "relativoPorArea": "pct_ha",
+     "varBaseMin": 50,
+     "ind": "alertas_desmatamento"
+    }
+   ]
+  },
+  {
+   "sigla": "MAPBIOMAS",
+   "nome": "MapBiomas — Projeto de Mapeamento Anual",
+   "esfera": "Rede colaborativa",
+   "maturidade": {
+    "nivel": "Avançado",
+    "pct": 100,
+    "fontes": "1 fonte aberta · 0 apenas-link (grau A)",
+    "desc": "Estatísticas abertas (CC-BY) de área queimada consolidada desde 1985 por município e estado."
+   },
+   "itens": [
+    {
+     "titulo": "Área queimada consolidada (1985–2025)",
+     "unidade": "ha",
+     "casas": 0,
+     "sentido": "menor_melhor",
+     "fonte": "MapBiomas Fogo (Col. 11)",
+     "periodicidade_dado": "anual",
+     "frequencia_atualizacao": "mensal",
+     "relativoPorArea": "pct_ha",
+     "varBaseMin": 50,
+     "ind": "area_queimada_anual"
+    }
+   ]
+  },
+  {
+   "sigla": "SEMARH-TO",
+   "nome": "Secretaria do Meio Ambiente e Recursos Hídricos do Tocantins",
+   "esfera": "Estadual",
+   "maturidade": {
+    "nivel": "Inexistente",
+    "pct": 0,
+    "fontes": "0 fontes abertas · 2 apenas-link (grau D)",
+    "desc": "SIGCAR exige autenticação e o CIGMA não possui API documentada nem termos de uso confirmados; a cobertura ambiental vem de INPE e MapBiomas."
+   },
+   "itens": [
+    {
+     "titulo": "Cadastro Ambiental Rural (CAR)",
+     "unidade": "imóveis",
+     "fonte": "SEMARH-TO (SIGCAR)",
+     "orgao": "SEMARH-TO",
+     "descricao": "SIGCAR estadual exige login; consulta de imóveis rurais na fonte oficial.",
+     "link": {
+      "id_fonte": "TO-AMB-05",
+      "url": "https://sigcar.semarh.to.gov.br/",
+      "tipo": "externa"
+     }
+    },
+    {
+     "titulo": "CIGMA — Painel ambiental e áreas protegidas",
+     "unidade": "",
+     "fonte": "SEMARH-TO (CIGMA)",
+     "orgao": "SEMARH-TO",
+     "descricao": "Centro de Inteligência Geográfica (SEMARH-TO/UFT) com recortes de TIs, UCs e bacias.",
+     "link": {
+      "id_fonte": "TO-AMB-06",
+      "url": "https://cigma.to.gov.br/",
       "tipo": "externa"
      }
     }

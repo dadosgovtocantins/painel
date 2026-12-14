@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Painel TO em Dados</title>
   <!-- ?v= = início do SHA-256 do arquivo (evita .js/.css velho no cache); tests/ui/test_tela_municipio.py confere (painel-logica.js, painel.css e support.js) -->
-  <script src="./src/ui/painel-logica.js?v=e62ce699"></script>
+  <script src="./src/ui/painel-logica.js?v=da22c07e"></script>
   <script src="./support.js?v=a1d293c3"></script>
 </head>
 <body>
@@ -225,6 +225,12 @@
               <option value="top20" label="Top 20"></option>
               <option value="ultimos10" label="Últimos 10"></option>
             </select>
+            <sc-if value="{{ rk.suportaRelativo }}">
+              <div class="f-tipo" role="group" aria-label="Alternar entre valor absoluto e relativo à área">
+                <button type="button" class="f-op" aria-pressed="{{ rk.modoAbsoluto }}" data-modo="absoluto" onclick="{{ aoRkModo }}">Absoluto</button>
+                <button type="button" class="f-op" aria-pressed="{{ rk.modoRelativo }}" data-modo="relativo" onclick="{{ aoRkModo }}">{{ rk.rotuloRelativo }}</button>
+              </div>
+            </sc-if>
             <button type="button" class="f-limpar" aria-label="Inverter ordem do ranking" onclick="{{ aoRkOrdem }}"><i class="ph ph-arrows-down-up" aria-hidden="true"></i>{{ rk.ordemRotulo }}</button>
           </div>
           <div class="rk-resumo">
@@ -271,7 +277,7 @@ class Component extends DCLogic {
   static ABAS = [
     { id: "municipio", rotulo: "Visão por município (139)", curto: "Município", icone: "ph-map-pin" },
     { id: "estado", rotulo: "Visão geral do estado", curto: "Estado", icone: "ph-map-trifold" },
-    { id: "orgao", rotulo: "Visão por órgão (14)", curto: "Órgão", icone: "ph-buildings" },
+    { id: "orgao", rotulo: "Visão por órgão (20)", curto: "Órgão", icone: "ph-buildings" },
   ];
 
   static LIMITE = 8;
@@ -307,13 +313,13 @@ class Component extends DCLogic {
       bandeiraUrl: "", bandeiraOk: false,
       fotoUrl: "", fotoOk: false,
       filtroBusca: "", filtroTipo: "todos", filtroCategoria: "todas",
-      rkInd: "", rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor",
+      rkInd: "", rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor", rkModo: "absoluto",
     };
     for (const f of [
       "aoClicar", "aoTeclar", "aoAba", "aoTeclarAba", "aoMudarMunicipio", "aoMudarOrgao", "aoTema", "aoCategoria",
       "aoFiltroBusca", "aoFiltroTipo", "aoFiltroCategoria", "aoLimparFiltros",
       "aoAbrirRanking", "aoFecharRanking", "aoFecharRankingFundo", "aoEscRanking",
-      "aoRkBusca", "aoRkPeriodo", "aoRkPorte", "aoRkRecorte", "aoRkOrdem", "aoRkLimpar", "aoSelecionarDoRanking",
+      "aoRkBusca", "aoRkPeriodo", "aoRkPorte", "aoRkRecorte", "aoRkOrdem", "aoRkModo", "aoRkLimpar", "aoSelecionarDoRanking",
     ]) this[f] = this[f].bind(this);
   }
 
@@ -446,7 +452,7 @@ class Component extends DCLogic {
   aoAbrirRanking(e) {
     const ind = e.currentTarget.getAttribute("data-ind");
     if (!ind) return;
-    this.setState({ rkInd: ind, rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor" });
+    this.setState({ rkInd: ind, rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor", rkModo: "absoluto" });
   }
   aoFecharRanking() { this.setState({ rkInd: "" }); }
   aoFecharRankingFundo(e) { if (e.target === e.currentTarget) this.setState({ rkInd: "" }); }
@@ -456,7 +462,8 @@ class Component extends DCLogic {
   aoRkPorte(e) { this.setState({ rkPorte: e.target.value }); }
   aoRkRecorte(e) { this.setState({ rkRecorte: e.target.value }); }
   aoRkOrdem() { this.setState((s) => ({ rkOrdem: s.rkOrdem === "melhor" ? "pior" : "melhor" })); }
-  aoRkLimpar() { this.setState({ rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor" }); }
+  aoRkModo(e) { this.setState({ rkModo: e.currentTarget.getAttribute("data-modo") || "absoluto" }); }
+  aoRkLimpar() { this.setState({ rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor", rkModo: "absoluto" }); }
   aoSelecionarDoRanking(e) {
     const cod = e.currentTarget.getAttribute("data-cod");
     if (cod && Component.CENSO_2022[cod]) this.setState({ cod, aba: "municipio", rkInd: "" });
@@ -528,22 +535,40 @@ class Component extends DCLogic {
     return null;
   }
 
-  rankingDe(indKey, periodo = "") {
+  areasMunicipios() {
+    const d = this.state.dadosReais;
+    if (!d || !d.municipios) return null;
+    if (this._cacheRank.fonte !== d) this._cacheRank = { fonte: d, mapa: {}, areas: null };
+    if (!this._cacheRank.areas) {
+      const areas = {};
+      for (const [cod, inds] of Object.entries(d.municipios)) {
+        const s = inds && inds.area_territorial;
+        const ult = Array.isArray(s) && s.length ? s[s.length - 1] : null;
+        if (ult && typeof ult[1] === "number" && Number.isFinite(ult[1]) && ult[1] > 0) areas[cod] = ult[1];
+      }
+      this._cacheRank.areas = areas;
+    }
+    return this._cacheRank.areas;
+  }
+
+  rankingDe(indKey, periodo = "", modo = "absoluto") {
     const d = this.state.dadosReais;
     if (!d || !d.municipios || !indKey) return null;
     const chaveMun = Component.RANKING_EQUIV[indKey] || indKey;
     const def = this.definicaoMunicipal(chaveMun);
     if (!def || def.texto) return null;
-    const cacheKey = chaveMun + "|" + (periodo || "");
-    if (this._cacheRank.fonte !== d) this._cacheRank = { fonte: d, mapa: {} };
+    const cacheKey = chaveMun + "|" + (periodo || "") + "|" + (modo || "absoluto");
+    if (this._cacheRank.fonte !== d) this._cacheRank = { fonte: d, mapa: {}, areas: null };
     if (!(cacheKey in this._cacheRank.mapa)) {
-      this._cacheRank.mapa[cacheKey] = PainelLogica.rankingIndicador(def, d.municipios, Component.CENSO_2022, periodo);
+      this._cacheRank.mapa[cacheKey] = PainelLogica.rankingIndicador(
+        def, d.municipios, Component.CENSO_2022, periodo, { modo, areasKm2: this.areasMunicipios() },
+      );
     }
     return this._cacheRank.mapa[cacheKey];
   }
 
   renderVals() {
-    const { aba, cod, dados, filtroBusca, filtroTipo, filtroCategoria, rkInd, rkBusca, rkPeriodo, rkPorte, rkRecorte, rkOrdem } = this.state;
+    const { aba, cod, dados, filtroBusca, filtroTipo, filtroCategoria, rkInd, rkBusca, rkPeriodo, rkPorte, rkRecorte, rkOrdem, rkModo } = this.state;
     const m = this.dadosMunicipio(cod), E = Component.ESTADO;
     const formas = this.state.formas || [];
     const naoCarregou = this.state.dadosErro || "Carregando indicadores…";
@@ -599,18 +624,22 @@ class Component extends DCLogic {
       }),
     );
 
-    const rkBase = rkInd ? this.rankingDe(rkInd, rkPeriodo) : null;
+    const rkBase = rkInd ? this.rankingDe(rkInd, rkPeriodo, rkModo) : null;
     const rkAberto = !!rkBase;
-    let rk = { titulo: "", subtitulo: "", temPeriodos: false, opcoesPeriodo: [], ordemRotulo: "1º → último", mostrando: 0, total: 0, temFiltro: false, vazio: true, itens: [] };
+    let rk = { titulo: "", subtitulo: "", temPeriodos: false, opcoesPeriodo: [], suportaRelativo: false, rotuloRelativo: "", modoAbsoluto: true, modoRelativo: false, ordemRotulo: "1º → último", mostrando: 0, total: 0, temFiltro: false, vazio: true, itens: [] };
     if (rkBase) {
       const filtrados = PainelLogica.filtrarRanking(rkBase, { busca: rkBusca, recorte: rkRecorte, porte: rkPorte, ordem: rkOrdem });
       const opcoesPeriodo = [{ id: "", rotulo: "Último disponível (" + rkBase.periodoPrincipal + ")" }, ...rkBase.periodos.map((p) => ({ id: p, rotulo: "Período " + p }))];
-      const temFiltroRk = !!rkBusca.trim() || !!rkPeriodo || rkPorte !== "todos" || rkRecorte !== "todos" || rkOrdem !== "melhor";
+      const temFiltroRk = !!rkBusca.trim() || !!rkPeriodo || rkPorte !== "todos" || rkRecorte !== "todos" || rkOrdem !== "melhor" || rkBase.modo === "relativo";
       rk = {
         titulo: rkBase.titulo,
-        subtitulo: rkBase.criterio + " · " + rkBase.fonte + " · " + rkBase.total + " municípios" + (rkPeriodo ? " (" + rkPeriodo + ")" : ""),
+        subtitulo: rkBase.criterio + (rkBase.modo === "relativo" ? " (" + rkBase.rotuloRelativo + ")" : "") + " · " + rkBase.fonte + " · " + rkBase.total + " municípios" + (rkPeriodo ? " (" + rkPeriodo + ")" : ""),
         temPeriodos: rkBase.periodos.length > 1,
         opcoesPeriodo,
+        suportaRelativo: rkBase.suportaRelativo,
+        rotuloRelativo: rkBase.rotuloRelativo,
+        modoAbsoluto: rkBase.modo !== "relativo",
+        modoRelativo: rkBase.modo === "relativo",
         ordemRotulo: rkOrdem === "melhor" ? "1º → último" : "Último → 1º",
         mostrando: filtrados.length,
         total: rkBase.total,
@@ -674,7 +703,7 @@ class Component extends DCLogic {
       aoFecharRankingFundo: this.aoFecharRankingFundo,
       aoRkBusca: this.aoRkBusca, aoRkPeriodo: this.aoRkPeriodo,
       aoRkPorte: this.aoRkPorte, aoRkRecorte: this.aoRkRecorte,
-      aoRkOrdem: this.aoRkOrdem, aoRkLimpar: this.aoRkLimpar,
+      aoRkOrdem: this.aoRkOrdem, aoRkModo: this.aoRkModo, aoRkLimpar: this.aoRkLimpar,
       aoSelecionarDoRanking: this.aoSelecionarDoRanking,
     };
   }

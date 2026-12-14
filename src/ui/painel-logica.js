@@ -45,6 +45,7 @@
 
   function variacao(ind, dado) {
     if (dado.ant == null) return null;
+    if (!ind.varUni && typeof ind.varBaseMin === "number" && Math.abs(dado.ant) < ind.varBaseMin) return null;
     const d = ind.varUni ? dado.v - dado.ant : dado.ant ? ((dado.v - dado.ant) / dado.ant) * 100 : NaN;
     if (!Number.isFinite(d)) return null;
     const sinal = Math.abs(d) < 0.05 ? 0 : Math.sign(d);
@@ -137,8 +138,14 @@
   // RF-55: município sem valor numérico válido nunca entra (nunca vira zero).
   // Sentido: menor_melhor -> 1º = menor valor; maior_melhor / neutro -> 1º = maior valor.
   // Empates recebem a mesma posição (competição padrão: 1º, 1º, 3º) e desempatam por nome.
-  function rankingIndicador(ind, municipiosDados, censo, periodo = "") {
+  // Com `ind.relativoPorArea` ("pct_ha" ou "100km2") e `opcoes.areasKm2`, aceita alternar para modo "relativo".
+  function rankingIndicador(ind, municipiosDados, censo, periodo = "", opcoes = {}) {
     if (!ind || !ind.ind || ind.texto || !municipiosDados || typeof municipiosDados !== "object") return null;
+    const areasKm2 = opcoes && typeof opcoes.areasKm2 === "object" ? opcoes.areasKm2 : null;
+    const tipoRel = ind.relativoPorArea === "pct_ha" || ind.relativoPorArea === "100km2" ? ind.relativoPorArea : "";
+    const suportaRelativo = !!tipoRel && !!areasKm2 && Object.keys(areasKm2).length > 0;
+    const modo = suportaRelativo && opcoes.modo === "relativo" ? "relativo" : "absoluto";
+    const rotuloRelativo = tipoRel === "pct_ha" ? "% do território" : tipoRel === "100km2" ? "por 100 km²" : "";
     const periodosSet = new Set();
     const brutos = [];
     for (const [cod, inds] of Object.entries(municipiosDados)) {
@@ -149,11 +156,19 @@
       for (const p of pts) periodosSet.add(String(p[0]));
       const alvo = periodo ? pts.find((p) => String(p[0]) === String(periodo)) : pts[pts.length - 1];
       if (!alvo) continue;
+      let valorRank = alvo[1];
+      if (modo === "relativo") {
+        const area = areasKm2[cod];
+        if (typeof area !== "number" || !Number.isFinite(area) || area <= 0) continue;
+        // pct_ha: ha / (area_km2 * 100 ha/km2) * 100 = ha / area_km2 (% do território)
+        // 100km2: focos / area_km2 * 100 (focos por 100 km²)
+        valorRank = tipoRel === "pct_ha" ? alvo[1] / area : (alvo[1] / area) * 100;
+      }
       const info = censo && censo[cod];
       const nome = Array.isArray(info) ? info[0] : typeof info === "string" ? info : cod;
       const pop = Array.isArray(info) ? info[1] : null;
       const detalhe = typeof alvo[2] === "string" ? alvo[2].slice(0, 80) : "";
-      brutos.push({ cod, nome, pop, porte: porteMunicipio(pop), valor: alvo[1], per: String(alvo[0]), detalhe });
+      brutos.push({ cod, nome, pop, porte: porteMunicipio(pop), valor: valorRank, valorAbs: alvo[1], per: String(alvo[0]), detalhe });
     }
     const periodos = [...periodosSet].sort((a, b) => chavePeriodo(b) - chavePeriodo(a) || b.localeCompare(a, "pt-BR"));
     if (!brutos.length) return null;
@@ -163,7 +178,14 @@
     const porCod = {};
     const itens = brutos.map((x, idx) => {
       const pos = idx > 0 && brutos[idx - 1].valor === x.valor ? porCod[brutos[idx - 1].cod].pos : idx + 1;
-      const f = formatarValor(ind, x.valor);
+      let f;
+      if (modo === "relativo") {
+        const vFmt = fmt(x.valor, 2);
+        const uni = tipoRel === "pct_ha" ? "% do territ." : "/100 km²";
+        f = { valorFmt: vFmt, unidade: uni, valorComUnidade: tipoRel === "pct_ha" ? vFmt + "% do territ." : vFmt + " /100 km²" };
+      } else {
+        f = formatarValor(ind, x.valor);
+      }
       const item = {
         ...x, pos, valorFmt: f.valorFmt, unidade: f.unidade, valorComUnidade: f.valorComUnidade,
         perDif: !!periodoPrincipal && x.per !== periodoPrincipal,
@@ -177,6 +199,9 @@
       fonte: ind.fonte || "",
       menorMelhor,
       criterio: menorMelhor ? "1º = menor valor (melhor)" : "1º = maior valor",
+      modo,
+      suportaRelativo,
+      rotuloRelativo,
       total: itens.length,
       periodo: periodo || "",
       periodoPrincipal,
@@ -333,6 +358,10 @@
     "TO-FIS-05": ["Despesa com pessoal (LRF)", "STN/SICONFI (RGF)"],
     "TO-FIS-06": ["Capacidade de pagamento (CAPAG)", "Tesouro Nacional"],
     "TO-TRA-02": ["Saldo de empregos formais", "MTE (Novo CAGED)"],
+    "TO-AMB-01": ["Focos de calor recentes (7 dias)", "INPE (BDQueimadas)"],
+    "TO-AMB-02": ["Focos de queimada no ano", "INPE (BDQueimadas)"],
+    "TO-AMB-03": ["Alertas de desmatamento (DETER)", "INPE (TerraBrasilis)"],
+    "TO-AMB-04": ["Área queimada consolidada (1985–2025)", "MapBiomas Fogo"],
     "TO-GER-01": ["Prefeitos e governador eleitos", "TSE"],
   };
   const STATUS_FONTE = {

@@ -298,6 +298,50 @@
       "falhas_consecutivas": 4,
       "mensagem_erro": "TO-GER-01: id_titular duplicado: mais de um titular para o mesmo cargo/território.",
       "proxima_divulgacao": "2027-01-01"
+    },
+    "TO-AMB-01": {
+      "ultimo_periodo_coletado": "2026-12-14",
+      "marca_sentinela": "coleta-inicial|2026-12-14",
+      "verificado_em": "2026-12-14T04:15:13Z",
+      "coletado_em": "2026-12-14T04:15:13Z",
+      "confirmado_em": "2026-12-14T04:15:13Z",
+      "status": "ok",
+      "falhas_consecutivas": 0,
+      "mensagem_erro": "ainda não coletada",
+      "proxima_divulgacao": null
+    },
+    "TO-AMB-02": {
+      "ultimo_periodo_coletado": "2026",
+      "marca_sentinela": "coleta-inicial|2026",
+      "verificado_em": "2026-12-14T04:15:13Z",
+      "coletado_em": "2026-12-14T04:15:13Z",
+      "confirmado_em": "2026-12-14T04:15:13Z",
+      "status": "ok",
+      "falhas_consecutivas": 0,
+      "mensagem_erro": "ainda não coletada",
+      "proxima_divulgacao": null
+    },
+    "TO-AMB-03": {
+      "ultimo_periodo_coletado": "2026",
+      "marca_sentinela": "coleta-inicial|2026",
+      "verificado_em": "2026-12-14T04:15:13Z",
+      "coletado_em": "2026-12-14T04:15:13Z",
+      "confirmado_em": "2026-12-14T04:15:13Z",
+      "status": "ok",
+      "falhas_consecutivas": 0,
+      "mensagem_erro": "ainda não coletada",
+      "proxima_divulgacao": null
+    },
+    "TO-AMB-04": {
+      "ultimo_periodo_coletado": "2025",
+      "marca_sentinela": "coleta-inicial|2025",
+      "verificado_em": "2026-12-14T04:15:13Z",
+      "coletado_em": "2026-12-14T04:15:13Z",
+      "confirmado_em": "2026-12-14T04:15:13Z",
+      "status": "ok",
+      "falhas_consecutivas": 0,
+      "mensagem_erro": "ainda não coletada",
+      "proxima_divulgacao": null
     }
   }
 }
