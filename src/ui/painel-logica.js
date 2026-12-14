@@ -2,11 +2,24 @@
    Fica em PainelLogica (global no navegador; module.exports no Node, para teste). */
 (function () {
   const fmt = (v, casas = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  const normalizarTexto = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
   // Valor em R$ mil -> unidade legível pelo tamanho (bi, mi ou mil).
   function escalaMoeda(valorMil) {
     const a = Math.abs(valorMil);
     return a >= 1e6 ? { k: 1e-6, unidade: "R$ bi" } : a >= 1e3 ? { k: 1e-3, unidade: "R$ mi" } : { k: 1, unidade: "R$ mil" };
+  }
+
+  function formatarValor(ind, valorBruto) {
+    const escala = typeof ind.escala === "number" && Number.isFinite(ind.escala) ? ind.escala : 1;
+    const { k, unidade } = ind.moeda ? escalaMoeda(valorBruto) : { k: escala, unidade: ind.unidade || "" };
+    const v = valorBruto * k;
+    const casas = ind.moeda ? (unidade === "R$ mil" ? 0 : 1) : ind.casas || 0;
+    const valorFmt = fmt(v, casas);
+    const valorComUnidade = !unidade ? valorFmt : unidade.startsWith("R$") || unidade.startsWith("US$")
+      ? unidade.split(" ")[0] + " " + valorFmt + (unidade.includes(" ") ? " " + unidade.split(" ").slice(1).join(" ") : "")
+      : valorFmt + (unidade === "%" || unidade === "‰" ? unidade : " " + unidade);
+    return { v, valorFmt, unidade, valorComUnidade };
   }
 
   // Série [[rótulo, valor], ...] -> dado do cartão (último ponto, anterior e série na unidade de exibição).
@@ -102,6 +115,130 @@
   }
 
   const montarBlocos = (blocos, achar) => blocos.map((b) => ({ ...b, itens: b.itens.map((i) => cartao(i, achar(i))) }));
+
+  // --- Ranking municipal por indicador e filtros de dados -----------------------------------------
+  // Extrai chave numérica para ordenar períodos de forma cronológica (ex.: "2025", "12/2025", "2026-10", "jan–out/2026").
+  function chavePeriodo(p) {
+    const s = String(p || "");
+    const ym = s.match(/^(\d{4})-(\d{2})$/);
+    if (ym) return Number(ym[1]) * 100 + Number(ym[2]);
+    const my = s.match(/^(\d{2})\/(\d{4})$/);
+    if (my) return Number(my[2]) * 100 + Number(my[1]);
+    const y = s.match(/(\d{4})/);
+    return y ? Number(y[1]) * 100 : 0;
+  }
+
+  function porteMunicipio(pop) {
+    if (typeof pop !== "number" || !Number.isFinite(pop)) return "";
+    return pop <= 5000 ? "ate5k" : pop <= 20000 ? "5k20k" : "mais20k";
+  }
+
+  // Ranking municipal de um indicador numérico a partir de painel_dados.municipios.
+  // RF-55: município sem valor numérico válido nunca entra (nunca vira zero).
+  // Sentido: menor_melhor -> 1º = menor valor; maior_melhor / neutro -> 1º = maior valor.
+  // Empates recebem a mesma posição (competição padrão: 1º, 1º, 3º) e desempatam por nome.
+  function rankingIndicador(ind, municipiosDados, censo, periodo = "") {
+    if (!ind || !ind.ind || ind.texto || !municipiosDados || typeof municipiosDados !== "object") return null;
+    const periodosSet = new Set();
+    const brutos = [];
+    for (const [cod, inds] of Object.entries(municipiosDados)) {
+      const serie = inds && inds[ind.ind];
+      if (!Array.isArray(serie)) continue;
+      const pts = serie.filter((p) => Array.isArray(p) && typeof p[1] === "number" && Number.isFinite(p[1]));
+      if (!pts.length) continue;
+      for (const p of pts) periodosSet.add(String(p[0]));
+      const alvo = periodo ? pts.find((p) => String(p[0]) === String(periodo)) : pts[pts.length - 1];
+      if (!alvo) continue;
+      const info = censo && censo[cod];
+      const nome = Array.isArray(info) ? info[0] : typeof info === "string" ? info : cod;
+      const pop = Array.isArray(info) ? info[1] : null;
+      const detalhe = typeof alvo[2] === "string" ? alvo[2].slice(0, 80) : "";
+      brutos.push({ cod, nome, pop, porte: porteMunicipio(pop), valor: alvo[1], per: String(alvo[0]), detalhe });
+    }
+    const periodos = [...periodosSet].sort((a, b) => chavePeriodo(b) - chavePeriodo(a) || b.localeCompare(a, "pt-BR"));
+    if (!brutos.length) return null;
+    const menorMelhor = ind.sentido === "menor_melhor";
+    brutos.sort((a, b) => (menorMelhor ? a.valor - b.valor : b.valor - a.valor) || a.nome.localeCompare(b.nome, "pt-BR"));
+    const periodoPrincipal = periodo || periodos[0] || "";
+    const porCod = {};
+    const itens = brutos.map((x, idx) => {
+      const pos = idx > 0 && brutos[idx - 1].valor === x.valor ? porCod[brutos[idx - 1].cod].pos : idx + 1;
+      const f = formatarValor(ind, x.valor);
+      const item = {
+        ...x, pos, valorFmt: f.valorFmt, unidade: f.unidade, valorComUnidade: f.valorComUnidade,
+        perDif: !!periodoPrincipal && x.per !== periodoPrincipal,
+      };
+      porCod[x.cod] = item;
+      return item;
+    });
+    return {
+      ind: ind.ind,
+      titulo: ind.titulo || ind.ind,
+      fonte: ind.fonte || "",
+      menorMelhor,
+      criterio: menorMelhor ? "1º = menor valor (melhor)" : "1º = maior valor",
+      total: itens.length,
+      periodo: periodo || "",
+      periodoPrincipal,
+      periodos,
+      itens,
+      porCod,
+    };
+  }
+
+  function resumoRankingCartao(ranking, cod, aba) {
+    if (!ranking || !ranking.total) return { temRanking: false, rankRotulo: "", rankAria: "", rankInd: "", rankDestaque: "" };
+    if (aba === "municipio") {
+      const r = ranking.porCod[cod];
+      if (!r) return { temRanking: false, rankRotulo: "", rankAria: "", rankInd: "", rankDestaque: "" };
+      return {
+        temRanking: true,
+        rankRotulo: r.pos + "º / " + ranking.total,
+        rankAria: "Posição " + r.pos + " de " + ranking.total + " no Tocantins. Ver ranking completo de " + ranking.titulo,
+        rankInd: ranking.ind,
+        rankDestaque: r.pos <= 3 ? "top" : "",
+      };
+    }
+    if (aba === "estado") {
+      return {
+        temRanking: true,
+        rankRotulo: "Ranking (" + ranking.total + ")",
+        rankAria: "Ver ranking dos " + ranking.total + " municípios em " + ranking.titulo,
+        rankInd: ranking.ind,
+        rankDestaque: "",
+      };
+    }
+    return { temRanking: false, rankRotulo: "", rankAria: "", rankInd: "", rankDestaque: "" };
+  }
+
+  function filtrarRanking(ranking, { busca = "", recorte = "todos", porte = "todos", ordem = "melhor" } = {}) {
+    if (!ranking || !Array.isArray(ranking.itens)) return [];
+    let lista = ranking.itens;
+    if (porte && porte !== "todos") lista = lista.filter((x) => x.porte === porte);
+    if (recorte === "top10") lista = lista.slice(0, 10);
+    else if (recorte === "top20") lista = lista.slice(0, 20);
+    else if (recorte === "ultimos10") lista = lista.slice(-10);
+    const q = normalizarTexto(busca);
+    if (q) lista = lista.filter((x) => normalizarTexto(x.nome).includes(q) || x.cod.includes(q));
+    return ordem === "pior" ? [...lista].reverse() : lista;
+  }
+
+  function filtrarBlocos(blocos, { busca = "", tipo = "todos", categoria = "todas" } = {}) {
+    const q = normalizarTexto(busca);
+    return blocos
+      .filter((b) => !categoria || categoria === "todas" || b.id === categoria || b.nome === categoria)
+      .map((b) => ({
+        ...b,
+        itens: b.itens.filter((c) => {
+          if (tipo === "dados" && (!c.temDado || c.temLink)) return false;
+          if (tipo === "links" && !c.temLink) return false;
+          if (!q) return true;
+          const alvo = normalizarTexto([c.titulo, c.fonteFmt, c.orgao, c.descricaoFmt, b.nome].filter(Boolean).join(" "));
+          return alvo.includes(q);
+        }),
+      }))
+      .filter((b) => b.itens.length > 0);
+  }
 
   // Y = cartões de dado (com valor, "Sem dado" ou "Não coletado"); cartões de link ficam fora de X e de Y e entram no sufixo.
   function aviso(blocos, erro) {
@@ -236,6 +373,10 @@
     return { verificado, resumo, todasOk: ok === itens.length, itens };
   }
 
-  globalThis.PainelLogica = { fmt, escalaMoeda, dadoDe, variacao, spark, cartao, montarBlocos, aviso, montarTelas, projetar, titular, situacaoFontes };
+  globalThis.PainelLogica = {
+    fmt, normalizarTexto, escalaMoeda, formatarValor, dadoDe, variacao, spark, cartao, montarBlocos,
+    rankingIndicador, resumoRankingCartao, filtrarRanking, filtrarBlocos,
+    aviso, montarTelas, projetar, titular, situacaoFontes,
+  };
   if (typeof module !== "undefined") module.exports = globalThis.PainelLogica;
 })();

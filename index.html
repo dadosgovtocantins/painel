@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Painel TO em Dados</title>
   <!-- ?v= = início do SHA-256 do arquivo (evita .js/.css velho no cache); tests/ui/test_tela_municipio.py confere (painel-logica.js, painel.css e support.js) -->
-  <script src="./src/ui/painel-logica.js?v=fa44b4a3"></script>
+  <script src="./src/ui/painel-logica.js?v=e62ce699"></script>
   <script src="./support.js?v=a1d293c3"></script>
 </head>
 <body>
@@ -16,7 +16,7 @@
   <sc-helmet>
     <link rel="stylesheet" href="./src/ui/vendor/inter/fonts.css">
     <link rel="stylesheet" href="./src/ui/vendor/phosphor/style.css">
-    <link rel="stylesheet" href="./src/ui/css/painel.css?v=fb043454">
+    <link rel="stylesheet" href="./src/ui/css/painel.css?v=76f382f2">
   </sc-helmet>
 
   <div class="painel" data-visao="{{ aba }}" data-tema="{{ tema }}" data-densidade="{{ densidade }}">
@@ -116,10 +116,36 @@
             <h2>{{ tituloCorpo }}</h2>
             <sc-if value="{{ avisoDados }}"><span class="tag">{{ avisoDados }}</span></sc-if>
           </div>
+          <sc-if value="{{ temFiltros }}">
+            <div class="filtros" role="search" aria-label="Filtrar indicadores">
+              <div class="f-busca-wrap">
+                <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" class="f-busca" placeholder="Filtrar indicador ou fonte…" aria-label="Filtrar indicador ou fonte" value="{{ filtroBusca }}" oninput="{{ aoFiltroBusca }}">
+              </div>
+              <div class="f-tipo" role="group" aria-label="Filtrar por tipo de dado">
+                <sc-for list="{{ filtroTipos }}" as="ft">
+                  <button type="button" class="f-op" aria-pressed="{{ ft.ativo }}" data-tipo="{{ ft.id }}" onclick="{{ aoFiltroTipo }}">{{ ft.rotulo }}</button>
+                </sc-for>
+              </div>
+              <select class="f-sel" aria-label="Filtrar por categoria" value="{{ filtroCategoria }}" onchange="{{ aoFiltroCategoria }}">
+                <sc-for list="{{ opcoesCategoria }}" as="oc"><option value="{{ oc.id }}" label="{{ oc.rotulo }}"></option></sc-for>
+              </select>
+              <sc-if value="{{ temFiltroAtivo }}"><button type="button" class="f-limpar" onclick="{{ aoLimparFiltros }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar</button></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ semCartoesFiltrados }}">
+            <div class="vazio-filtro">
+              <span>Nenhum indicador corresponde aos filtros aplicados.</span>
+              <button type="button" class="f-limpar" onclick="{{ aoLimparFiltros }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar filtros</button>
+            </div>
+          </sc-if>
           <div class="grade">
             <sc-for list="{{ cartoes }}" as="c">
               <article class="cartao">
-                <sc-if value="{{ c.cat }}"><p class="c-cat"><i class="ph {{ c.catIcone }}" aria-hidden="true"></i>{{ c.cat }}</p></sc-if>
+                <div class="c-topo">
+                  <sc-if value="{{ c.cat }}"><p class="c-cat"><i class="ph {{ c.catIcone }}" aria-hidden="true"></i>{{ c.cat }}</p></sc-if>
+                  <sc-if value="{{ c.temRanking }}"><button type="button" class="c-rank" data-destaque="{{ c.rankDestaque }}" data-ind="{{ c.rankInd }}" title="{{ c.rankAria }}" aria-label="{{ c.rankAria }}" onclick="{{ aoAbrirRanking }}"><i class="ph ph-ranking" aria-hidden="true"></i><span>{{ c.rankRotulo }}</span></button></sc-if>
+                </div>
                 <h3 class="c-tit">{{ c.titulo }}</h3>
                 <p class="c-val"><span class="num {{ c.numClasse }}">{{ c.valorFmt }}</span><span class="uni">{{ c.unidade }}</span></p>
                 <sc-if value="{{ c.temLink }}"><p class="c-desc">{{ c.descricaoFmt }}</p><p class="c-nota">{{ c.notaFmt }}</p><a class="c-link" href="{{ c.linkUrl }}" target="_blank" rel="noopener noreferrer">Abrir na fonte oficial<i class="ph ph-arrow-square-out" aria-hidden="true"></i><span class="sr"> (abre em nova aba)</span></a></sc-if>
@@ -166,6 +192,61 @@
         <p>Os nomes de prefeitos e do governador vêm da base pública oficial do Tribunal Superior Eleitoral (TSE) e se referem exclusivamente a ocupantes de cargos públicos eletivos, divulgados nos termos da Lei de Acesso à Informação (Lei nº 12.527/2011).</p>
       </footer>
     </div>
+
+    <sc-if value="{{ rkAberto }}">
+      <div class="rk-fundo" role="dialog" aria-modal="true" aria-labelledby="rk-titulo" onclick="{{ aoFecharRankingFundo }}">
+        <div class="rk-modal">
+          <div class="rk-topo">
+            <div>
+              <h2 id="rk-titulo" class="rk-tit"><i class="ph ph-ranking" aria-hidden="true"></i>{{ rk.titulo }}</h2>
+              <p class="rk-sub">{{ rk.subtitulo }}</p>
+            </div>
+            <button type="button" class="rk-fechar" aria-label="Fechar ranking" onclick="{{ aoFecharRanking }}"><i class="ph ph-x" aria-hidden="true"></i></button>
+          </div>
+          <div class="rk-controles">
+            <div class="f-busca-wrap">
+              <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+              <input type="search" class="f-busca" placeholder="Buscar município…" aria-label="Buscar município no ranking" value="{{ rkBusca }}" oninput="{{ aoRkBusca }}">
+            </div>
+            <sc-if value="{{ rk.temPeriodos }}">
+              <select class="f-sel" aria-label="Filtrar período do ranking" value="{{ rkPeriodo }}" onchange="{{ aoRkPeriodo }}">
+                <sc-for list="{{ rk.opcoesPeriodo }}" as="op"><option value="{{ op.id }}" label="{{ op.rotulo }}"></option></sc-for>
+              </select>
+            </sc-if>
+            <select class="f-sel" aria-label="Filtrar por porte populacional" value="{{ rkPorte }}" onchange="{{ aoRkPorte }}">
+              <option value="todos" label="Todos os portes"></option>
+              <option value="ate5k" label="Até 5 mil hab."></option>
+              <option value="5k20k" label="5 mil a 20 mil hab."></option>
+              <option value="mais20k" label="Acima de 20 mil hab."></option>
+            </select>
+            <select class="f-sel" aria-label="Filtrar recorte do ranking" value="{{ rkRecorte }}" onchange="{{ aoRkRecorte }}">
+              <option value="todos" label="Todos os municípios"></option>
+              <option value="top10" label="Top 10"></option>
+              <option value="top20" label="Top 20"></option>
+              <option value="ultimos10" label="Últimos 10"></option>
+            </select>
+            <button type="button" class="f-limpar" aria-label="Inverter ordem do ranking" onclick="{{ aoRkOrdem }}"><i class="ph ph-arrows-down-up" aria-hidden="true"></i>{{ rk.ordemRotulo }}</button>
+          </div>
+          <div class="rk-resumo">
+            <span>Mostrando {{ rk.mostrando }} de {{ rk.total }} municípios · clique em uma cidade para abrir o painel</span>
+            <sc-if value="{{ rk.temFiltro }}"><button type="button" class="f-limpar" onclick="{{ aoRkLimpar }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar filtros</button></sc-if>
+          </div>
+          <div class="rk-lista" role="list">
+            <sc-if value="{{ rk.vazio }}"><p class="rk-vazio">Nenhum município encontrado para os filtros aplicados.</p></sc-if>
+            <sc-for list="{{ rk.itens }}" as="r">
+              <button type="button" class="rk-item" role="listitem" data-atual="{{ r.atual }}" data-cod="{{ r.cod }}" onclick="{{ aoSelecionarDoRanking }}">
+                <span class="rk-pos" data-podio="{{ r.podio }}">{{ r.pos }}º</span>
+                <span class="rk-mun">
+                  <span class="rk-nome">{{ r.nome }}</span>
+                  <sc-if value="{{ r.meta }}"><span class="rk-meta">{{ r.meta }}</span></sc-if>
+                </span>
+                <span class="rk-val">{{ r.valorComUnidade }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
   </div>
 </x-dc>
 
@@ -200,6 +281,15 @@ class Component extends DCLogic {
     { id: "claro", rotulo: "Claro", icone: "ph-sun" },
   ];
 
+  // Equivalência de indicador na aba Estado -> indicador municipal usado no ranking.
+  static RANKING_EQUIV = { pib_estadual: "pib_municipal" };
+
+  static FILTRO_TIPOS = [
+    { id: "todos", rotulo: "Todos" },
+    { id: "dados", rotulo: "Com dados" },
+    { id: "links", rotulo: "Consulta oficial" },
+  ];
+
   constructor(props) {
     super(props);
     const censo = Component.CENSO_2022;
@@ -207,6 +297,7 @@ class Component extends DCLogic {
     this.opcoesMunicipio = this.ordem.map((c) => ({ cod: c, rotulo: censo[c][0] + " (Código IBGE: " + c + ")" }));
     this.popEstado = Object.values(censo).reduce((s, m) => s + m[1], 0);
     this.vistos = { municipio: props.municipio, visao: props.visao, tema: props.tema };
+    this._cacheRank = { fonte: null, mapa: {} };
     this.state = {
       aba: this.abaValida(props.visao) || "municipio",
       cod: this.resolverCodigo(props.municipio) || "1721000",
@@ -215,8 +306,15 @@ class Component extends DCLogic {
       formas: null, mapaErro: "", dados: null, dadosErro: "", dadosReais: null, dadosReaisErro: "",
       bandeiraUrl: "", bandeiraOk: false,
       fotoUrl: "", fotoOk: false,
+      filtroBusca: "", filtroTipo: "todos", filtroCategoria: "todas",
+      rkInd: "", rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor",
     };
-    for (const f of ["aoClicar", "aoTeclar", "aoAba", "aoTeclarAba", "aoMudarMunicipio", "aoMudarOrgao", "aoTema", "aoCategoria"]) this[f] = this[f].bind(this);
+    for (const f of [
+      "aoClicar", "aoTeclar", "aoAba", "aoTeclarAba", "aoMudarMunicipio", "aoMudarOrgao", "aoTema", "aoCategoria",
+      "aoFiltroBusca", "aoFiltroTipo", "aoFiltroCategoria", "aoLimparFiltros",
+      "aoAbrirRanking", "aoFecharRanking", "aoFecharRankingFundo", "aoEscRanking",
+      "aoRkBusca", "aoRkPeriodo", "aoRkPorte", "aoRkRecorte", "aoRkOrdem", "aoRkLimpar", "aoSelecionarDoRanking",
+    ]) this[f] = this[f].bind(this);
   }
 
   temaSalvo() {
@@ -240,6 +338,7 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    document.addEventListener("keydown", this.aoEscRanking);
     this.checarBandeira();
     this.checarFoto();
     this.carregar("./tocantins_municipios_regioes.geojson", (g) => !!g && Array.isArray(g.features),
@@ -254,6 +353,10 @@ class Component extends DCLogic {
     this.carregar("./src/ui/data/painel_dados.json", (d) => !!d && ["fontes", "estado", "municipios"].every((k) => !!d[k] && typeof d[k] === "object"),
       (dadosReais) => ({ dadosReais }),
       (msg) => ({ dadosReaisErro: "Dados reais não carregados (" + msg + "). Rode scripts/exportar_painel.py." }));
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener("keydown", this.aoEscRanking);
   }
 
   async carregar(url, valido, ok, falha) {
@@ -333,7 +436,31 @@ class Component extends DCLogic {
 
   aoMudarOrgao(e) { this.setState({ orgao: e.target.value, tela: 0 }); }
 
-  aoAba(e) { this.setState({ aba: e.currentTarget.getAttribute("data-aba"), tela: 0 }); }
+  aoAba(e) { this.setState({ aba: e.currentTarget.getAttribute("data-aba"), tela: 0, filtroCategoria: "todas" }); }
+
+  aoFiltroBusca(e) { this.setState({ filtroBusca: e.target.value, tela: 0 }); }
+  aoFiltroTipo(e) { this.setState({ filtroTipo: e.currentTarget.getAttribute("data-tipo"), tela: 0 }); }
+  aoFiltroCategoria(e) { this.setState({ filtroCategoria: e.target.value, tela: 0 }); }
+  aoLimparFiltros() { this.setState({ filtroBusca: "", filtroTipo: "todos", filtroCategoria: "todas", tela: 0 }); }
+
+  aoAbrirRanking(e) {
+    const ind = e.currentTarget.getAttribute("data-ind");
+    if (!ind) return;
+    this.setState({ rkInd: ind, rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor" });
+  }
+  aoFecharRanking() { this.setState({ rkInd: "" }); }
+  aoFecharRankingFundo(e) { if (e.target === e.currentTarget) this.setState({ rkInd: "" }); }
+  aoEscRanking(e) { if (e.key === "Escape" && this.state.rkInd) this.setState({ rkInd: "" }); }
+  aoRkBusca(e) { this.setState({ rkBusca: e.target.value }); }
+  aoRkPeriodo(e) { this.setState({ rkPeriodo: e.target.value }); }
+  aoRkPorte(e) { this.setState({ rkPorte: e.target.value }); }
+  aoRkRecorte(e) { this.setState({ rkRecorte: e.target.value }); }
+  aoRkOrdem() { this.setState((s) => ({ rkOrdem: s.rkOrdem === "melhor" ? "pior" : "melhor" })); }
+  aoRkLimpar() { this.setState({ rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor" }); }
+  aoSelecionarDoRanking(e) {
+    const cod = e.currentTarget.getAttribute("data-cod");
+    if (cod && Component.CENSO_2022[cod]) this.setState({ cod, aba: "municipio", rkInd: "" });
+  }
 
   aoTeclarAba(e) {
     const ids = Component.ABAS.map((a) => a.id);
@@ -343,7 +470,7 @@ class Component extends DCLogic {
     e.preventDefault();
     const id = ids[(alvo + ids.length) % ids.length];
     const lista = e.currentTarget.parentElement;
-    this.setState({ aba: id, tela: 0 }, () => lista.querySelector('[data-aba="' + id + '"]')?.focus());
+    this.setState({ aba: id, tela: 0, filtroCategoria: "todas" }, () => lista.querySelector('[data-aba="' + id + '"]')?.focus());
   }
 
   aoTeclar(e) {
@@ -391,8 +518,32 @@ class Component extends DCLogic {
     return { ...base, subtitulo: tit ? tit.nome : vago, legenda: tit ? " · " + tit.legenda : "", subClasse: tit ? "" : "vago" };
   }
 
+  definicaoMunicipal(indKey) {
+    const d = this.state.dados;
+    if (!d || !indKey) return null;
+    for (const b of d.municipio.blocos) {
+      const achado = b.itens.find((i) => i.ind === indKey);
+      if (achado) return achado;
+    }
+    return null;
+  }
+
+  rankingDe(indKey, periodo = "") {
+    const d = this.state.dadosReais;
+    if (!d || !d.municipios || !indKey) return null;
+    const chaveMun = Component.RANKING_EQUIV[indKey] || indKey;
+    const def = this.definicaoMunicipal(chaveMun);
+    if (!def || def.texto) return null;
+    const cacheKey = chaveMun + "|" + (periodo || "");
+    if (this._cacheRank.fonte !== d) this._cacheRank = { fonte: d, mapa: {} };
+    if (!(cacheKey in this._cacheRank.mapa)) {
+      this._cacheRank.mapa[cacheKey] = PainelLogica.rankingIndicador(def, d.municipios, Component.CENSO_2022, periodo);
+    }
+    return this._cacheRank.mapa[cacheKey];
+  }
+
   renderVals() {
-    const { aba, cod, dados } = this.state;
+    const { aba, cod, dados, filtroBusca, filtroTipo, filtroCategoria, rkInd, rkBusca, rkPeriodo, rkPorte, rkRecorte, rkOrdem } = this.state;
     const m = this.dadosMunicipio(cod), E = Component.ESTADO;
     const formas = this.state.formas || [];
     const naoCarregou = this.state.dadosErro || "Carregando indicadores…";
@@ -423,7 +574,16 @@ class Component extends DCLogic {
       }
     }
 
-    const telas = PainelLogica.montarTelas(blocos, Component.LIMITE);
+    const temFiltros = !!dados && (aba === "municipio" || aba === "estado");
+    const opcoesCategoria = [{ id: "todas", rotulo: "Todas as categorias" }, ...blocos.map((b) => ({ id: b.id, rotulo: b.nome }))];
+    const catValida = opcoesCategoria.some((o) => o.id === filtroCategoria) ? filtroCategoria : "todas";
+    const temFiltroAtivo = temFiltros && (!!filtroBusca.trim() || filtroTipo !== "todos" || catValida !== "todas");
+    const blocosFiltrados = temFiltroAtivo
+      ? PainelLogica.filtrarBlocos(blocos, { busca: filtroBusca, tipo: filtroTipo, categoria: catValida })
+      : blocos;
+    const semCartoesFiltrados = temFiltroAtivo && blocosFiltrados.length === 0;
+
+    const telas = PainelLogica.montarTelas(blocosFiltrados, Component.LIMITE);
     const tela = Math.min(this.state.tela, Math.max(telas.length - 1, 0));
     const naTela = telas[tela] ? telas[tela].blocos : [];
     const noMunicipio = aba === "municipio";
@@ -431,13 +591,56 @@ class Component extends DCLogic {
       : { lugar: E.nome, funcao: "governador(a)", foto: E.foto, bandeira: E.bandeira };
     const temBandeira = this.state.bandeiraOk && this.state.bandeiraUrl === r.bandeira;
     const temFoto = !!r.foto && this.state.fotoOk && this.state.fotoUrl === r.foto;
+
+    const cartoes = naTela.flatMap((b) =>
+      b.itens.map((c) => {
+        const rkObj = c.temDado && !c.temLink && c.ind ? this.rankingDe(c.ind) : null;
+        return { ...c, cat: aba === "orgao" ? "" : b.base, catIcone: b.icone, ...PainelLogica.resumoRankingCartao(rkObj, cod, aba) };
+      }),
+    );
+
+    const rkBase = rkInd ? this.rankingDe(rkInd, rkPeriodo) : null;
+    const rkAberto = !!rkBase;
+    let rk = { titulo: "", subtitulo: "", temPeriodos: false, opcoesPeriodo: [], ordemRotulo: "1º → último", mostrando: 0, total: 0, temFiltro: false, vazio: true, itens: [] };
+    if (rkBase) {
+      const filtrados = PainelLogica.filtrarRanking(rkBase, { busca: rkBusca, recorte: rkRecorte, porte: rkPorte, ordem: rkOrdem });
+      const opcoesPeriodo = [{ id: "", rotulo: "Último disponível (" + rkBase.periodoPrincipal + ")" }, ...rkBase.periodos.map((p) => ({ id: p, rotulo: "Período " + p }))];
+      const temFiltroRk = !!rkBusca.trim() || !!rkPeriodo || rkPorte !== "todos" || rkRecorte !== "todos" || rkOrdem !== "melhor";
+      rk = {
+        titulo: rkBase.titulo,
+        subtitulo: rkBase.criterio + " · " + rkBase.fonte + " · " + rkBase.total + " municípios" + (rkPeriodo ? " (" + rkPeriodo + ")" : ""),
+        temPeriodos: rkBase.periodos.length > 1,
+        opcoesPeriodo,
+        ordemRotulo: rkOrdem === "melhor" ? "1º → último" : "Último → 1º",
+        mostrando: filtrados.length,
+        total: rkBase.total,
+        temFiltro: temFiltroRk,
+        vazio: filtrados.length === 0,
+        itens: filtrados.map((x) => {
+          const partesMeta = [];
+          if (noMunicipio && x.cod === cod) partesMeta.push("município atual");
+          if (x.perDif) partesMeta.push("dado de " + x.per);
+          if (x.detalhe) partesMeta.push(x.detalhe);
+          return {
+            ...x,
+            atual: noMunicipio && x.cod === cod,
+            podio: x.pos <= 3 ? String(x.pos) : "",
+            meta: partesMeta.join(" · "),
+          };
+        }),
+      };
+    }
+
     return {
       tema: this.state.tema,
       temas: Component.TEMAS.map((t) => ({ ...t, ativo: t.id === this.state.tema })),
       densidade: this.props.densidade === "confortavel" ? "confortavel" : "compacta",
       mostrarBandeira: this.props.mostrarBandeira !== false,
       aba, cod, cab, orgao,
-      cartoes: naTela.flatMap((b) => b.itens.map((c) => ({ ...c, cat: aba === "orgao" ? "" : b.base, catIcone: b.icone }))),
+      cartoes,
+      temFiltros, filtroBusca, filtroCategoria: catValida, opcoesCategoria, temFiltroAtivo, semCartoesFiltrados,
+      filtroTipos: Component.FILTRO_TIPOS.map((ft) => ({ ...ft, ativo: ft.id === filtroTipo })),
+      rkAberto, rk, rkBusca, rkPeriodo, rkPorte, rkRecorte,
       temCategorias: telas.length > 1,
       grupos: telas.map((t, i) => ({ ativo: i === tela, itens: t.blocos.map((b) => ({ nome: b.nome, icone: b.icone, tela: i, atual: i === tela })) })),
       telaAnuncio: telas.length > 1 ? "Mostrando " + naTela.map((b) => b.nome).join(", ") : "",
@@ -465,6 +668,14 @@ class Component extends DCLogic {
       aoAba: this.aoAba, aoTeclarAba: this.aoTeclarAba,
       aoMudarMunicipio: this.aoMudarMunicipio, aoMudarOrgao: this.aoMudarOrgao,
       aoTema: this.aoTema, aoCategoria: this.aoCategoria,
+      aoFiltroBusca: this.aoFiltroBusca, aoFiltroTipo: this.aoFiltroTipo,
+      aoFiltroCategoria: this.aoFiltroCategoria, aoLimparFiltros: this.aoLimparFiltros,
+      aoAbrirRanking: this.aoAbrirRanking, aoFecharRanking: this.aoFecharRanking,
+      aoFecharRankingFundo: this.aoFecharRankingFundo,
+      aoRkBusca: this.aoRkBusca, aoRkPeriodo: this.aoRkPeriodo,
+      aoRkPorte: this.aoRkPorte, aoRkRecorte: this.aoRkRecorte,
+      aoRkOrdem: this.aoRkOrdem, aoRkLimpar: this.aoRkLimpar,
+      aoSelecionarDoRanking: this.aoSelecionarDoRanking,
     };
   }
 }
