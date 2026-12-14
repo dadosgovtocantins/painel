@@ -16,7 +16,7 @@
   <sc-helmet>
     <link rel="stylesheet" href="./src/ui/vendor/inter/fonts.css">
     <link rel="stylesheet" href="./src/ui/vendor/phosphor/style.css">
-    <link rel="stylesheet" href="./src/ui/css/painel.css?v=76f382f2">
+    <link rel="stylesheet" href="./src/ui/css/painel.css?v=79564902">
   </sc-helmet>
 
   <div class="painel" data-visao="{{ aba }}" data-tema="{{ tema }}" data-densidade="{{ densidade }}">
@@ -48,6 +48,13 @@
             <label class="campo">Órgão
               <select class="seletor" value="{{ orgao.sigla }}" onchange="{{ aoMudarOrgao }}">
                 <sc-for list="{{ opcoesOrgao }}" as="o"><option value="{{ o.sigla }}" label="{{ o.rotulo }}"></option></sc-for>
+              </select>
+            </label>
+          </sc-if>
+          <sc-if value="{{ visaoRanking }}">
+            <label class="campo">Indicador
+              <select class="seletor" value="{{ rkAbaInd }}" onchange="{{ aoMudarIndicadorRanking }}">
+                <sc-for list="{{ opcoesIndicadorRanking }}" as="o"><option value="{{ o.ind }}" label="{{ o.rotulo }}"></option></sc-for>
               </select>
             </label>
           </sc-if>
@@ -107,11 +114,81 @@
               </div>
             </div>
           </sc-if>
+
+          <sc-if value="{{ visaoRanking }}">
+            <div class="z-mapa">
+              <div class="rk-destaques">
+                <sc-if value="{{ rkPagina.temExtremos }}">
+                  <button type="button" class="rk-ext" data-cod="{{ rkPagina.primeiro.cod }}" onclick="{{ aoSelecionarDoRanking }}">
+                    <span class="rk-pos" data-podio="1">{{ rkPagina.primeiro.pos }}º</span>
+                    <span class="rk-ext-info"><span class="rk-ext-nome">{{ rkPagina.primeiro.nome }}</span><span class="rk-ext-val">{{ rkPagina.primeiro.valorComUnidade }}</span></span>
+                  </button>
+                  <button type="button" class="rk-ext" data-cod="{{ rkPagina.ultimo.cod }}" onclick="{{ aoSelecionarDoRanking }}">
+                    <span class="rk-pos">{{ rkPagina.ultimo.pos }}º</span>
+                    <span class="rk-ext-info"><span class="rk-ext-nome">{{ rkPagina.ultimo.nome }}</span><span class="rk-ext-val">{{ rkPagina.ultimo.valorComUnidade }}</span></span>
+                  </button>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
         </header>
 
         <div class="hr" role="presentation"></div>
 
         <main>
+          <sc-if value="{{ visaoRanking }}">
+            <section class="rk-pagina" aria-label="Ranking completo de {{ rkPagina.titulo }}">
+              <div class="rk-controles">
+                <div class="f-busca-wrap">
+                  <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                  <input type="search" class="f-busca" placeholder="Buscar município…" aria-label="Buscar município no ranking" value="{{ rkBusca }}" oninput="{{ aoRkBusca }}">
+                </div>
+                <sc-if value="{{ rkPagina.temPeriodos }}">
+                  <select class="f-sel" aria-label="Filtrar período do ranking" value="{{ rkPeriodo }}" onchange="{{ aoRkPeriodo }}">
+                    <sc-for list="{{ rkPagina.opcoesPeriodo }}" as="op"><option value="{{ op.id }}" label="{{ op.rotulo }}"></option></sc-for>
+                  </select>
+                </sc-if>
+                <select class="f-sel" aria-label="Filtrar por porte populacional" value="{{ rkPorte }}" onchange="{{ aoRkPorte }}">
+                  <option value="todos" label="Todos os portes"></option>
+                  <option value="ate5k" label="Até 5 mil hab."></option>
+                  <option value="5k20k" label="5 mil a 20 mil hab."></option>
+                  <option value="mais20k" label="Acima de 20 mil hab."></option>
+                </select>
+                <select class="f-sel" aria-label="Filtrar recorte do ranking" value="{{ rkRecorte }}" onchange="{{ aoRkRecorte }}">
+                  <option value="todos" label="Todos os municípios"></option>
+                  <option value="top10" label="Top 10"></option>
+                  <option value="top20" label="Top 20"></option>
+                  <option value="ultimos10" label="Últimos 10"></option>
+                </select>
+                <sc-if value="{{ rkPagina.suportaRelativo }}">
+                  <div class="f-tipo" role="group" aria-label="Alternar entre valor absoluto e relativo à área">
+                    <button type="button" class="f-op" aria-pressed="{{ rkPagina.modoAbsoluto }}" data-modo="absoluto" onclick="{{ aoRkModo }}">Absoluto</button>
+                    <button type="button" class="f-op" aria-pressed="{{ rkPagina.modoRelativo }}" data-modo="relativo" onclick="{{ aoRkModo }}">{{ rkPagina.rotuloRelativo }}</button>
+                  </div>
+                </sc-if>
+                <button type="button" class="f-limpar" aria-label="Inverter ordem do ranking" onclick="{{ aoRkOrdem }}"><i class="ph ph-arrows-down-up" aria-hidden="true"></i>{{ rkPagina.ordemRotulo }}</button>
+              </div>
+              <div class="rk-resumo">
+                <span>Mostrando {{ rkPagina.mostrando }} de {{ rkPagina.total }} municípios · clique em uma cidade para abrir o painel</span>
+                <sc-if value="{{ rkPagina.temFiltro }}"><button type="button" class="f-limpar" onclick="{{ aoRkLimpar }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar filtros</button></sc-if>
+              </div>
+              <div class="rk-lista rk-lista-pagina" role="list">
+                <sc-if value="{{ rkPagina.vazio }}"><p class="rk-vazio">Nenhum município encontrado para os filtros aplicados.</p></sc-if>
+                <sc-for list="{{ rkPagina.itens }}" as="r">
+                  <button type="button" class="rk-item" role="listitem" data-atual="{{ r.atual }}" data-cod="{{ r.cod }}" onclick="{{ aoSelecionarDoRanking }}">
+                    <span class="rk-pos" data-podio="{{ r.podio }}">{{ r.pos }}º</span>
+                    <span class="rk-mun">
+                      <span class="rk-nome">{{ r.nome }}</span>
+                      <sc-if value="{{ r.meta }}"><span class="rk-meta">{{ r.meta }}</span></sc-if>
+                    </span>
+                    <span class="rk-val">{{ r.valorComUnidade }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ visaoCartoes }}">
           <div class="corpo-topo">
             <h2>{{ tituloCorpo }}</h2>
             <sc-if value="{{ avisoDados }}"><span class="tag">{{ avisoDados }}</span></sc-if>
@@ -170,6 +247,7 @@
             </nav>
           </sc-if>
           <p class="sr" aria-live="polite">{{ telaAnuncio }}</p>
+          </sc-if>
         </main>
       </div>
 
@@ -259,7 +337,7 @@
 </x-dc>
 
 <script type="text/plain" data-dc-script data-props='{
-  "visao": { "default": "municipio", "type": "enum", "options": ["municipio", "estado", "orgao"] },
+  "visao": { "default": "municipio", "type": "enum", "options": ["municipio", "estado", "orgao", "ranking"] },
   "municipio": { "default": "Palmas", "type": "string", "description": "Nome ou código IBGE do município" },
   "mostrarBandeira": { "default": true, "type": "boolean" },
   "densidade": { "default": "compacta", "type": "enum", "options": ["compacta", "confortavel"] },
@@ -280,6 +358,7 @@ class Component extends DCLogic {
     { id: "municipio", rotulo: "Visão por município (139)", curto: "Município", icone: "ph-map-pin" },
     { id: "estado", rotulo: "Visão geral do estado", curto: "Estado", icone: "ph-map-trifold" },
     { id: "orgao", rotulo: "Visão por órgão (20)", curto: "Órgão", icone: "ph-buildings" },
+    { id: "ranking", rotulo: "Ranking", curto: "Ranking", icone: "ph-ranking" },
   ];
 
   static LIMITE = 8;
@@ -315,10 +394,11 @@ class Component extends DCLogic {
       bandeiraUrl: "", bandeiraOk: false,
       fotoUrl: "", fotoOk: false,
       filtroBusca: "", filtroTipo: "todos", filtroCategoria: "todas",
+      rkAbaInd: "populacao_residente",
       rkInd: "", rkBusca: "", rkPeriodo: "", rkPorte: "todos", rkRecorte: "todos", rkOrdem: "melhor", rkModo: "absoluto",
     };
     for (const f of [
-      "aoClicar", "aoTeclar", "aoAba", "aoTeclarAba", "aoMudarMunicipio", "aoMudarOrgao", "aoTema", "aoCategoria",
+      "aoClicar", "aoTeclar", "aoAba", "aoTeclarAba", "aoMudarMunicipio", "aoMudarOrgao", "aoMudarIndicadorRanking", "aoTema", "aoCategoria",
       "aoFiltroBusca", "aoFiltroTipo", "aoFiltroCategoria", "aoLimparFiltros",
       "aoAbrirRanking", "aoFecharRanking", "aoFecharRankingFundo", "aoEscRanking",
       "aoRkBusca", "aoRkPeriodo", "aoRkPorte", "aoRkRecorte", "aoRkOrdem", "aoRkModo", "aoRkLimpar", "aoSelecionarDoRanking",
@@ -444,7 +524,14 @@ class Component extends DCLogic {
 
   aoMudarOrgao(e) { this.setState({ orgao: e.target.value, tela: 0 }); }
 
-  aoAba(e) { this.setState({ aba: e.currentTarget.getAttribute("data-aba"), tela: 0, filtroCategoria: "todas" }); }
+  aoMudarIndicadorRanking(e) {
+    this.setState({ rkAbaInd: e.target.value, rkPeriodo: "", rkModo: "absoluto" });
+  }
+
+  aoAba(e) {
+    const aba = e.currentTarget.getAttribute("data-aba");
+    this.setState({ aba, tela: 0, filtroCategoria: "todas", rkInd: "" });
+  }
 
   aoFiltroBusca(e) { this.setState({ filtroBusca: e.target.value, tela: 0 }); }
   aoFiltroTipo(e) { this.setState({ filtroTipo: e.currentTarget.getAttribute("data-tipo"), tela: 0 }); }
@@ -569,11 +656,67 @@ class Component extends DCLogic {
     return this._cacheRank.mapa[cacheKey];
   }
 
+  montarViewRanking(rkBase, { noMunicipio, cod }) {
+    const { rkBusca, rkPeriodo, rkPorte, rkRecorte, rkOrdem } = this.state;
+    const vazio = {
+      titulo: "", subtitulo: "", temPeriodos: false, opcoesPeriodo: [], suportaRelativo: false, rotuloRelativo: "",
+      modoAbsoluto: true, modoRelativo: false, ordemRotulo: "1º → último", mostrando: 0, total: 0,
+      temFiltro: false, vazio: true, itens: [], temExtremos: false, primeiro: {}, ultimo: {},
+    };
+    if (!rkBase) return vazio;
+    const filtrados = PainelLogica.filtrarRanking(rkBase, { busca: rkBusca, recorte: rkRecorte, porte: rkPorte, ordem: rkOrdem });
+    const opcoesPeriodo = [{ id: "", rotulo: "Último disponível (" + rkBase.periodoPrincipal + ")" }, ...rkBase.periodos.map((p) => ({ id: p, rotulo: "Período " + p }))];
+    const temFiltro = !!rkBusca.trim() || !!rkPeriodo || rkPorte !== "todos" || rkRecorte !== "todos" || rkOrdem !== "melhor" || rkBase.modo === "relativo";
+    const primeiro = rkBase.itens[0] || {};
+    const ultimo = rkBase.itens[rkBase.itens.length - 1] || {};
+    return {
+      titulo: rkBase.titulo,
+      subtitulo: rkBase.criterio + (rkBase.modo === "relativo" ? " (" + rkBase.rotuloRelativo + ")" : "") + " · " + rkBase.fonte + " · " + rkBase.total + " municípios" + (rkPeriodo ? " (" + rkPeriodo + ")" : ""),
+      temPeriodos: rkBase.periodos.length > 1,
+      opcoesPeriodo,
+      suportaRelativo: rkBase.suportaRelativo,
+      rotuloRelativo: rkBase.rotuloRelativo,
+      modoAbsoluto: rkBase.modo !== "relativo",
+      modoRelativo: rkBase.modo === "relativo",
+      ordemRotulo: rkOrdem === "melhor" ? "1º → último" : "Último → 1º",
+      mostrando: filtrados.length,
+      total: rkBase.total,
+      temFiltro,
+      vazio: filtrados.length === 0,
+      temExtremos: rkBase.itens.length >= 2,
+      primeiro,
+      ultimo,
+      itens: filtrados.map((x) => {
+        const partesMeta = [];
+        if (noMunicipio && x.cod === cod) partesMeta.push("município atual");
+        if (x.perDif) partesMeta.push("dado de " + x.per);
+        if (x.detalhe) partesMeta.push(x.detalhe);
+        return {
+          ...x,
+          atual: noMunicipio && x.cod === cod,
+          podio: x.pos <= 3 ? String(x.pos) : "",
+          meta: partesMeta.join(" · "),
+        };
+      }),
+    };
+  }
+
   renderVals() {
-    const { aba, cod, dados, filtroBusca, filtroTipo, filtroCategoria, rkInd, rkBusca, rkPeriodo, rkPorte, rkRecorte, rkOrdem, rkModo } = this.state;
+    const { aba, cod, dados, filtroBusca, filtroTipo, filtroCategoria, rkAbaInd, rkInd, rkBusca, rkPeriodo, rkPorte, rkRecorte, rkOrdem, rkModo } = this.state;
     const m = this.dadosMunicipio(cod), E = Component.ESTADO;
     const formas = this.state.formas || [];
     const naoCarregou = this.state.dadosErro || "Carregando indicadores…";
+    const opcoesIndicadorRanking = dados
+      ? dados.municipio.blocos.flatMap((b) =>
+          b.itens.filter((i) => i.ind && !i.texto).map((i) => ({ ind: i.ind, rotulo: b.nome + " · " + i.titulo })),
+        )
+      : [];
+    const indRankingAtivo = opcoesIndicadorRanking.some((o) => o.ind === rkAbaInd)
+      ? rkAbaInd
+      : (opcoesIndicadorRanking[0] && opcoesIndicadorRanking[0].ind) || "populacao_residente";
+    const rkPaginaBase = aba === "ranking" ? this.rankingDe(indRankingAtivo, rkPeriodo, rkModo) : null;
+    const rkPagina = this.montarViewRanking(rkPaginaBase, { noMunicipio: false, cod });
+
     let cab, blocos = [], titulo = "Indicadores", aviso = naoCarregou, orgao = {};
 
     if (aba === "municipio") {
@@ -589,6 +732,16 @@ class Component extends DCLogic {
         blocos = PainelLogica.montarBlocos(dados.estado.blocos, (i) => this.serieDe(i));
         aviso = this.avisoDados(blocos);
       }
+    } else if (aba === "ranking") {
+      titulo = "Ranking municipal";
+      cab = {
+        titulo: rkPaginaBase ? rkPaginaBase.titulo : "Ranking municipal",
+        subtitulo: rkPaginaBase ? rkPaginaBase.criterio + " · " + rkPaginaBase.fonte : naoCarregou,
+        legenda: rkPaginaBase && rkPaginaBase.modo === "relativo" ? " · " + rkPaginaBase.rotuloRelativo : "",
+        subClasse: rkPaginaBase ? "" : "vago",
+        tag: rkPaginaBase ? rkPaginaBase.total + " municípios ranqueados" : "139 municípios",
+      };
+      aviso = "";
     } else {
       const o = (dados && (dados.orgaos.find((x) => x.sigla === this.state.orgao) || dados.orgaos[0])) || null;
       titulo = "Indicadores fornecidos";
@@ -601,6 +754,8 @@ class Component extends DCLogic {
       }
     }
 
+    const visaoRanking = aba === "ranking";
+    const visaoCartoes = !visaoRanking;
     const temFiltros = !!dados && (aba === "municipio" || aba === "estado");
     const temFiltroTipo = temFiltros && blocos.some((b) => b.itens.some((c) => c.temLink));
     const tipoAtivo = temFiltroTipo ? filtroTipo : "todos";
@@ -628,41 +783,9 @@ class Component extends DCLogic {
       }),
     );
 
-    const rkBase = rkInd ? this.rankingDe(rkInd, rkPeriodo, rkModo) : null;
+    const rkBase = !visaoRanking && rkInd ? this.rankingDe(rkInd, rkPeriodo, rkModo) : null;
     const rkAberto = !!rkBase;
-    let rk = { titulo: "", subtitulo: "", temPeriodos: false, opcoesPeriodo: [], suportaRelativo: false, rotuloRelativo: "", modoAbsoluto: true, modoRelativo: false, ordemRotulo: "1º → último", mostrando: 0, total: 0, temFiltro: false, vazio: true, itens: [] };
-    if (rkBase) {
-      const filtrados = PainelLogica.filtrarRanking(rkBase, { busca: rkBusca, recorte: rkRecorte, porte: rkPorte, ordem: rkOrdem });
-      const opcoesPeriodo = [{ id: "", rotulo: "Último disponível (" + rkBase.periodoPrincipal + ")" }, ...rkBase.periodos.map((p) => ({ id: p, rotulo: "Período " + p }))];
-      const temFiltroRk = !!rkBusca.trim() || !!rkPeriodo || rkPorte !== "todos" || rkRecorte !== "todos" || rkOrdem !== "melhor" || rkBase.modo === "relativo";
-      rk = {
-        titulo: rkBase.titulo,
-        subtitulo: rkBase.criterio + (rkBase.modo === "relativo" ? " (" + rkBase.rotuloRelativo + ")" : "") + " · " + rkBase.fonte + " · " + rkBase.total + " municípios" + (rkPeriodo ? " (" + rkPeriodo + ")" : ""),
-        temPeriodos: rkBase.periodos.length > 1,
-        opcoesPeriodo,
-        suportaRelativo: rkBase.suportaRelativo,
-        rotuloRelativo: rkBase.rotuloRelativo,
-        modoAbsoluto: rkBase.modo !== "relativo",
-        modoRelativo: rkBase.modo === "relativo",
-        ordemRotulo: rkOrdem === "melhor" ? "1º → último" : "Último → 1º",
-        mostrando: filtrados.length,
-        total: rkBase.total,
-        temFiltro: temFiltroRk,
-        vazio: filtrados.length === 0,
-        itens: filtrados.map((x) => {
-          const partesMeta = [];
-          if (noMunicipio && x.cod === cod) partesMeta.push("município atual");
-          if (x.perDif) partesMeta.push("dado de " + x.per);
-          if (x.detalhe) partesMeta.push(x.detalhe);
-          return {
-            ...x,
-            atual: noMunicipio && x.cod === cod,
-            podio: x.pos <= 3 ? String(x.pos) : "",
-            meta: partesMeta.join(" · "),
-          };
-        }),
-      };
-    }
+    const rk = this.montarViewRanking(rkBase, { noMunicipio, cod });
 
     return {
       tema: this.state.tema,
@@ -673,15 +796,16 @@ class Component extends DCLogic {
       cartoes,
       temFiltros, temFiltroTipo, filtroBusca, filtroCategoria: catValida, opcoesCategoria, temFiltroAtivo, semCartoesFiltrados,
       filtroTipos: Component.FILTRO_TIPOS.map((ft) => ({ ...ft, ativo: ft.id === tipoAtivo })),
-      rkAberto, rk, rkBusca, rkPeriodo, rkPorte, rkRecorte,
+      rkAberto, rk, rkPagina, rkAbaInd: indRankingAtivo, opcoesIndicadorRanking,
+      rkBusca, rkPeriodo, rkPorte, rkRecorte,
       temCategorias: telas.length > 1,
       grupos: telas.map((t, i) => ({ ativo: i === tela, itens: t.blocos.map((b) => ({ nome: b.nome, icone: b.icone, tela: i, atual: i === tela })) })),
       telaAnuncio: telas.length > 1 ? "Mostrando " + naTela.map((b) => b.nome).join(", ") : "",
-      visaoMunicipio: noMunicipio, visaoOrgao: aba === "orgao", temMapa: aba !== "orgao",
+      visaoMunicipio: noMunicipio, visaoOrgao: aba === "orgao", visaoRanking, visaoCartoes, temMapa: aba === "municipio" || aba === "estado",
       abas: Component.ABAS.map((a) => ({ ...a, ativa: a.id === aba, tab: a.id === aba ? 0 : -1 })),
       opcoesMunicipio: this.opcoesMunicipio,
       opcoesOrgao: dados ? dados.orgaos.map((o) => ({ sigla: o.sigla, rotulo: o.sigla + " · " + o.nome })) : [],
-      temRetratos: aba !== "orgao",
+      temRetratos: aba === "municipio" || aba === "estado",
       ret: { ...r, pessoa: cab.subtitulo, temFoto, semFoto: !temFoto, temBandeira, semBandeira: !temBandeira },
       municipios: formas.map((f) => ({
         ...f, nome: Component.CENSO_2022[f.cod][0],
@@ -700,6 +824,7 @@ class Component extends DCLogic {
       aoClicar: this.aoClicar, aoTeclar: this.aoTeclar,
       aoAba: this.aoAba, aoTeclarAba: this.aoTeclarAba,
       aoMudarMunicipio: this.aoMudarMunicipio, aoMudarOrgao: this.aoMudarOrgao,
+      aoMudarIndicadorRanking: this.aoMudarIndicadorRanking,
       aoTema: this.aoTema, aoCategoria: this.aoCategoria,
       aoFiltroBusca: this.aoFiltroBusca, aoFiltroTipo: this.aoFiltroTipo,
       aoFiltroCategoria: this.aoFiltroCategoria, aoLimparFiltros: this.aoLimparFiltros,
