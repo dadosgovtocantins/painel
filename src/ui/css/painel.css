@@ -86,11 +86,11 @@
 .corpo-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
 .corpo-topo h2{margin:0;font-size:20px;font-weight:500;letter-spacing:-.01em}
 .corpo-topo .tag{margin:0}
-.barra-cats{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 14px;margin-bottom:18px;border-bottom:2px solid var(--dv)}
+.barra-cats{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 12px;margin-bottom:18px;border-bottom:2px solid var(--dv)}
 .filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
 .barra-cats .filtros{margin:0 0 8px;flex:0 1 auto}
 .f-busca-wrap{position:relative;flex:1 1 200px;max-width:260px;min-width:160px}
-.barra-cats .f-busca-wrap{flex:0 1 215px}
+.barra-cats .f-busca-wrap{flex:0 1 205px}
 .f-busca-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--mu);pointer-events:none}
 .f-busca{width:100%;min-height:38px;padding:6px 12px 6px 34px;border:1px solid var(--dv);border-radius:var(--r);background:var(--sf);color:var(--tx);font:400 13px/1.3 "Inter",system-ui,sans-serif}
 .f-busca::placeholder{color:var(--mu)}
@@ -142,17 +142,14 @@
 .c-link{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:4px;padding:2px 0;font-size:13px;font-weight:500;color:var(--ac);text-decoration:none;border-bottom:1px solid transparent}
 .c-link:hover{border-bottom-color:var(--ac)}
 .c-link i{font-size:15px}
-.categorias{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;margin:0 0 -2px;max-width:100%}
-.cat-grupo{display:inline-flex;align-items:stretch;gap:1px;overflow:hidden;border:1px solid var(--dv);border-bottom:2px solid var(--dv);border-radius:10px 10px 0 0;background:var(--dv);transition:border-color 150ms ease-out,box-shadow 150ms ease-out,transform 150ms ease-out}
-.cat-grupo[data-ativo="true"]{border-color:var(--ac);border-bottom-color:var(--ac);box-shadow:0 -2px 12px var(--glow)}
-.cat{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:0 11px;border:0;background:color-mix(in srgb,var(--sf) 55%,var(--bg));color:var(--mu);font:500 12.5px/1.15 "Inter",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out}
-.cat-grupo[data-ativo="true"] .cat{min-height:41px}
-.cat:hover{color:var(--tx);background:var(--sf)}
-.cat[aria-current="true"]{background:var(--tint);color:var(--tx)}
-.cat i{flex:none;font-size:15px}
+.categorias{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;margin:0 0 -2px;max-width:100%}
+.cat{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 10px;border:1px solid var(--dv);border-bottom:2px solid var(--dv);border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--sf) 50%,var(--bg));color:var(--mu);font:500 12px/1.15 "Inter",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out,box-shadow 150ms ease-out}
+.cat:hover{color:var(--tx);background:color-mix(in srgb,var(--ac) 5%,var(--sf))}
+.cat[aria-current="true"]{min-height:40px;border-color:color-mix(in srgb,var(--ac) 38%,var(--dv));border-bottom-color:var(--ac);background:color-mix(in srgb,var(--ac) 7%,var(--sf));color:var(--tx);box-shadow:0 -1px 5px color-mix(in srgb,var(--ac) 12%,transparent)}
+.cat i{flex:none;font-size:14px}
 .cat[aria-current="true"] i{color:var(--ac)}
 .cat:focus-visible{outline-offset:-2px}
-@media (max-width:639px){.barra-cats .filtros{width:100%}.barra-cats .f-busca-wrap{flex:1 1 100%;max-width:none}.categorias{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding-bottom:1px}.cat-grupo{flex:none}.cat{padding:0 10px;min-height:36px;font-size:12px}}
+@media (max-width:639px){.barra-cats .filtros{width:100%}.barra-cats .f-busca-wrap{flex:1 1 100%;max-width:none}.categorias{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding-bottom:1px}.cat{flex:none;padding:0 10px;min-height:36px;font-size:12px}.cat[aria-current="true"]{min-height:38px}}
 .rodape{margin-top:32px}
 .rodape p{margin:0 0 8px;max-width:72ch;font-size:12px;color:var(--mu)}
 .fontes{margin:0 0 16px;max-width:72ch}

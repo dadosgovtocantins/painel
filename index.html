@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Painel TO em Dados</title>
   <!-- ?v= = início do SHA-256 do arquivo (evita .js/.css velho no cache); tests/ui/test_tela_municipio.py confere (painel-logica.js, painel.css e support.js) -->
-  <script src="./src/ui/painel-logica.js?v=da22c07e"></script>
+  <script src="./src/ui/painel-logica.js?v=d30e4776"></script>
   <script src="./support.js?v=a1d293c3"></script>
 </head>
 <body>
@@ -16,7 +16,7 @@
   <sc-helmet>
     <link rel="stylesheet" href="./src/ui/vendor/inter/fonts.css">
     <link rel="stylesheet" href="./src/ui/vendor/phosphor/style.css">
-    <link rel="stylesheet" href="./src/ui/css/painel.css?v=a52fbda1">
+    <link rel="stylesheet" href="./src/ui/css/painel.css?v=b6e56eb4">
   </sc-helmet>
 
   <div class="painel" data-visao="{{ aba }}" data-tema="{{ tema }}" data-densidade="{{ densidade }}">
@@ -208,20 +208,13 @@
                       </sc-for>
                     </div>
                   </sc-if>
-                  <select class="f-sel" aria-label="Filtrar por categoria" value="{{ filtroCategoria }}" onchange="{{ aoFiltroCategoria }}">
-                    <sc-for list="{{ opcoesCategoria }}" as="oc"><option value="{{ oc.id }}" label="{{ oc.rotulo }}"></option></sc-for>
-                  </select>
                   <sc-if value="{{ temFiltroAtivo }}"><button type="button" class="f-limpar" onclick="{{ aoLimparFiltros }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar</button></sc-if>
                 </div>
               </sc-if>
               <sc-if value="{{ temCategorias }}">
                 <nav class="categorias" aria-label="Categorias de indicadores">
-                  <sc-for list="{{ grupos }}" as="g">
-                    <div class="cat-grupo" data-ativo="{{ g.ativo }}">
-                      <sc-for list="{{ g.itens }}" as="k">
-                        <button type="button" class="cat" aria-current="{{ k.atual }}" data-tela="{{ k.tela }}" onclick="{{ aoCategoria }}"><i class="ph {{ k.icone }}" aria-hidden="true"></i><span>{{ k.nome }}</span></button>
-                      </sc-for>
-                    </div>
+                  <sc-for list="{{ abasCategoria }}" as="k">
+                    <button type="button" class="cat" aria-current="{{ k.atual }}" data-cat="{{ k.id }}" onclick="{{ aoCategoria }}"><i class="ph {{ k.icone }}" aria-hidden="true"></i><span>{{ k.nome }}</span></button>
                   </sc-for>
                 </nav>
               </sc-if>
@@ -402,7 +395,7 @@ class Component extends DCLogic {
     };
     for (const f of [
       "aoClicar", "aoTeclar", "aoAba", "aoTeclarAba", "aoMudarMunicipio", "aoMudarOrgao", "aoMudarIndicadorRanking", "aoTema", "aoCategoria",
-      "aoFiltroBusca", "aoFiltroTipo", "aoFiltroCategoria", "aoLimparFiltros",
+      "aoFiltroBusca", "aoFiltroTipo", "aoLimparFiltros",
       "aoAbrirRanking", "aoFecharRanking", "aoFecharRankingFundo", "aoEscRanking",
       "aoRkBusca", "aoRkPeriodo", "aoRkPorte", "aoRkRecorte", "aoRkOrdem", "aoRkModo", "aoRkLimpar", "aoSelecionarDoRanking",
     ]) this[f] = this[f].bind(this);
@@ -419,13 +412,8 @@ class Component extends DCLogic {
   }
 
   aoCategoria(e) {
-    const tela = Number(e.currentTarget.getAttribute("data-tela"));
-    const topo = e.currentTarget.closest(".painel").querySelector(".corpo-topo");
-    this.setState({ tela }, () => {
-      if (topo.getBoundingClientRect().top >= 0) return;
-      const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      topo.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
-    });
+    const filtroCategoria = e.currentTarget.getAttribute("data-cat") || "todas";
+    this.setState({ filtroCategoria, tela: 0 });
   }
 
   componentDidMount() {
@@ -538,7 +526,6 @@ class Component extends DCLogic {
 
   aoFiltroBusca(e) { this.setState({ filtroBusca: e.target.value, tela: 0 }); }
   aoFiltroTipo(e) { this.setState({ filtroTipo: e.currentTarget.getAttribute("data-tipo"), tela: 0 }); }
-  aoFiltroCategoria(e) { this.setState({ filtroCategoria: e.target.value, tela: 0 }); }
   aoLimparFiltros() { this.setState({ filtroBusca: "", filtroTipo: "todos", filtroCategoria: "todas", tela: 0 }); }
 
   aoAbrirRanking(e) {
@@ -762,30 +749,37 @@ class Component extends DCLogic {
     const temFiltros = !!dados && (aba === "municipio" || aba === "estado");
     const temFiltroTipo = temFiltros && blocos.some((b) => b.itens.some((c) => c.temLink));
     const tipoAtivo = temFiltroTipo ? filtroTipo : "todos";
-    const opcoesCategoria = [{ id: "todas", rotulo: "Todas as categorias" }, ...blocos.map((b) => ({ id: b.id, rotulo: b.nome }))];
-    const catValida = opcoesCategoria.some((o) => o.id === filtroCategoria) ? filtroCategoria : "todas";
-    const temFiltroAtivo = temFiltros && (!!filtroBusca.trim() || tipoAtivo !== "todos" || catValida !== "todas");
-    const blocosFiltrados = temFiltroAtivo
+    const temCategorias = temFiltros && blocos.length > 1;
+    const catValida = filtroCategoria === "todas" || blocos.some((b) => b.id === filtroCategoria) ? filtroCategoria : "todas";
+    const temBuscaOuTipo = temFiltros && (!!filtroBusca.trim() || tipoAtivo !== "todos");
+    const temFiltroAtivo = temBuscaOuTipo;
+    const abasCategoria = temCategorias
+      ? [
+          { id: "todas", nome: "Geral", icone: "ph-squares-four", atual: catValida === "todas" },
+          ...blocos.map((b) => ({ id: b.id, nome: b.nome, icone: b.icone, atual: catValida === b.id })),
+        ]
+      : [];
+    const blocosFiltrados = temBuscaOuTipo || catValida !== "todas"
       ? PainelLogica.filtrarBlocos(blocos, { busca: filtroBusca, tipo: tipoAtivo, categoria: catValida })
       : blocos;
-    const semCartoesFiltrados = temFiltroAtivo && blocosFiltrados.length === 0;
+    const semCartoesFiltrados = temBuscaOuTipo && blocosFiltrados.length === 0;
 
-    const telas = PainelLogica.montarTelas(blocosFiltrados, Component.LIMITE);
-    const tela = Math.min(this.state.tela, Math.max(telas.length - 1, 0));
-    const naTela = telas[tela] ? telas[tela].blocos : [];
     const noMunicipio = aba === "municipio";
     const r = noMunicipio ? { lugar: m.nome, funcao: "prefeito(a)", foto: m.foto, bandeira: m.bandeira }
       : { lugar: E.nome, funcao: "governador(a)", foto: E.foto, bandeira: E.bandeira };
     const temBandeira = this.state.bandeiraOk && this.state.bandeiraUrl === r.bandeira;
     const temFoto = !!r.foto && this.state.fotoOk && this.state.fotoUrl === r.foto;
 
-    const cartoes = naTela.flatMap((b) =>
-      b.itens.map((c) => {
-        const rkObj = c.temDado && !c.temLink && c.ind ? this.rankingDe(c.ind) : null;
-        return { ...c, cat: aba === "orgao" ? "" : b.base, catIcone: b.icone, ...PainelLogica.resumoRankingCartao(rkObj, cod, aba) };
-      }),
-    );
+    const itensVisiveis = temFiltros && catValida === "todas" && !temBuscaOuTipo
+      ? PainelLogica.resumoGeral(blocos, Component.LIMITE)
+      : blocosFiltrados.flatMap((b) => b.itens.map((item) => ({ bloco: b, item })));
 
+    const cartoes = itensVisiveis.map(({ bloco, item: c }) => {
+      const rkObj = c.temDado && !c.temLink && c.ind ? this.rankingDe(c.ind) : null;
+      return { ...c, cat: aba === "orgao" ? "" : bloco.nome, catIcone: bloco.icone, ...PainelLogica.resumoRankingCartao(rkObj, cod, aba) };
+    });
+
+    const catAtualObj = abasCategoria.find((k) => k.atual);
     const rkBase = !visaoRanking && rkInd ? this.rankingDe(rkInd, rkPeriodo, rkModo) : null;
     const rkAberto = !!rkBase;
     const rk = this.montarViewRanking(rkBase, { noMunicipio, cod });
@@ -797,14 +791,14 @@ class Component extends DCLogic {
       mostrarBandeira: this.props.mostrarBandeira !== false,
       aba, cod, cab, orgao,
       cartoes,
-      temBarraSuperior: temFiltros || telas.length > 1,
-      temFiltros, temFiltroTipo, filtroBusca, filtroCategoria: catValida, opcoesCategoria, temFiltroAtivo, semCartoesFiltrados,
+      temBarraSuperior: temFiltros || temCategorias,
+      temFiltros, temFiltroTipo, filtroBusca, temFiltroAtivo, semCartoesFiltrados,
       filtroTipos: Component.FILTRO_TIPOS.map((ft) => ({ ...ft, ativo: ft.id === tipoAtivo })),
       rkAberto, rk, rkPagina, rkAbaInd: indRankingAtivo, opcoesIndicadorRanking,
       rkBusca, rkPeriodo, rkPorte, rkRecorte,
-      temCategorias: telas.length > 1,
-      grupos: telas.map((t, i) => ({ ativo: i === tela, itens: t.blocos.map((b) => ({ nome: b.nome, icone: b.icone, tela: i, atual: i === tela })) })),
-      telaAnuncio: telas.length > 1 ? "Mostrando " + naTela.map((b) => b.nome).join(", ") : "",
+      temCategorias,
+      abasCategoria,
+      telaAnuncio: temCategorias && catAtualObj ? "Mostrando categoria " + catAtualObj.nome : "",
       visaoMunicipio: noMunicipio, visaoOrgao: aba === "orgao", visaoRanking, visaoCartoes, temMapa: aba === "municipio" || aba === "estado",
       abas: Component.ABAS.map((a) => ({ ...a, ativa: a.id === aba, tab: a.id === aba ? 0 : -1 })),
       opcoesMunicipio: this.opcoesMunicipio,
@@ -831,7 +825,7 @@ class Component extends DCLogic {
       aoMudarIndicadorRanking: this.aoMudarIndicadorRanking,
       aoTema: this.aoTema, aoCategoria: this.aoCategoria,
       aoFiltroBusca: this.aoFiltroBusca, aoFiltroTipo: this.aoFiltroTipo,
-      aoFiltroCategoria: this.aoFiltroCategoria, aoLimparFiltros: this.aoLimparFiltros,
+      aoLimparFiltros: this.aoLimparFiltros,
       aoAbrirRanking: this.aoAbrirRanking, aoFecharRanking: this.aoFecharRanking,
       aoFecharRankingFundo: this.aoFecharRankingFundo,
       aoRkBusca: this.aoRkBusca, aoRkPeriodo: this.aoRkPeriodo,

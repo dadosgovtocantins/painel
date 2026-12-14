@@ -277,6 +277,20 @@
     return links ? base + " · " + links + " para consultar na fonte oficial" : base;
   }
 
+  // Seleciona até `limite` cartões em rodízio entre todas as categorias (1 por categoria a cada rodada),
+  // para a aba "Geral" representar todas as categorias do painel em até 8 cartões.
+  function resumoGeral(blocos, limite = 8) {
+    const saida = [];
+    const maxItens = blocos.reduce((m, b) => Math.max(m, b.itens.length), 0);
+    for (let idx = 0; idx < maxItens && saida.length < limite; idx++) {
+      for (const b of blocos) {
+        if (saida.length >= limite) break;
+        if (idx < b.itens.length) saida.push({ bloco: b, item: b.itens[idx] });
+      }
+    }
+    return saida;
+  }
+
   // Telas de até L cartões. Tenta categorias inteiras; se isso exigir mais telas que o mínimo,
   // preenche cada tela até L em ordem e divide a categoria que não couber.
   function montarTelas(blocos, L) {
@@ -404,7 +418,7 @@
 
   globalThis.PainelLogica = {
     fmt, normalizarTexto, escalaMoeda, formatarValor, dadoDe, variacao, spark, cartao, montarBlocos,
-    rankingIndicador, resumoRankingCartao, filtrarRanking, filtrarBlocos,
+    rankingIndicador, resumoRankingCartao, filtrarRanking, filtrarBlocos, resumoGeral,
     aviso, montarTelas, projetar, titular, situacaoFontes,
   };
   if (typeof module !== "undefined") module.exports = globalThis.PainelLogica;
