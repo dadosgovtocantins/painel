@@ -3,6 +3,30 @@
  "municipio": {
   "blocos": [
    {
+    "id": "territorio",
+    "nome": "População e território",
+    "icone": "ph-map-trifold",
+    "itens": [
+     {
+      "id": "populacao",
+      "titulo": "População estimada",
+      "fonte": "IBGE/SIDRA 6579",
+      "ind": "populacao_residente",
+      "unidade": "hab",
+      "sentido": "neutro"
+     },
+     {
+      "id": "area_territorial",
+      "titulo": "Área territorial",
+      "fonte": "IBGE/Censo 2022",
+      "ind": "area_territorial",
+      "unidade": "km²",
+      "casas": 0,
+      "sentido": "neutro"
+     }
+    ]
+   },
+   {
     "id": "economia",
     "nome": "Economia e trabalho",
     "icone": "ph-chart-line-up",
@@ -43,6 +67,19 @@
       "sentido": "maior_melhor",
       "fonte": "Comex Stat (FOB)",
       "ind": "exportacoes_comex"
+     },
+     {
+      "id": "desocupacao",
+      "titulo": "Taxa de desocupação",
+      "unidade": "%",
+      "fonte": "IBGE/PNAD Contínua",
+      "orgao": "IBGE (PNAD Contínua)",
+      "descricao": "PNAD Contínua (IBGE): divulgada apenas para o Estado e capital, sem recorte municipal.",
+      "link": {
+       "id_fonte": "TO-TRA-01",
+       "url": "https://sidra.ibge.gov.br/tabela/4099",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -66,6 +103,20 @@
       "sentido": "neutro",
       "fonte": "IBGE/PPM",
       "ind": "rebanho_bovino"
+     },
+     {
+      "id": "agronegocio_estado",
+      "titulo": "Informações do agronegócio do Estado",
+      "fonte": "SEAGRO-TO",
+      "unidade": "",
+      "sentido": "neutro",
+      "orgao": "SEAGRO-TO",
+      "descricao": "Site da Secretaria da Agricultura e Pecuária do Tocantins (sem página direta verificada).",
+      "link": {
+       "id_fonte": "TO-AGR-03",
+       "url": "https://www.to.gov.br/seagro",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -83,6 +134,43 @@
       "moeda": true
      },
      {
+      "id": "receita_arrecadada",
+      "titulo": "Receita arrecadada no ano",
+      "sentido": "maior_melhor",
+      "fonte": "STN/SICONFI (RREO)",
+      "ind": "receita_arrecadada_ano",
+      "moeda": true
+     },
+     {
+      "id": "despesa_paga",
+      "titulo": "Despesa paga no ano",
+      "sentido": "neutro",
+      "fonte": "STN/SICONFI (RREO)",
+      "ind": "despesa_paga_ano",
+      "moeda": true
+     },
+     {
+      "id": "despesa_empenhada",
+      "titulo": "Despesa empenhada no ano",
+      "sentido": "neutro",
+      "fonte": "STN/SICONFI (RREO)",
+      "ind": "despesa_empenhada_ano",
+      "moeda": true
+     },
+     {
+      "id": "execucao_orcamentaria",
+      "titulo": "Execução orçamentária (DCA/RREO)",
+      "unidade": "% executado",
+      "fonte": "STN/SICONFI",
+      "orgao": "Tesouro Nacional (SICONFI)",
+      "descricao": "Execução orçamentária municipal completa nos relatórios RREO e na DCA.",
+      "link": {
+       "id_fonte": "TO-FIS-04",
+       "url": "https://siconfi.tesouro.gov.br/siconfi/index.jsf",
+       "tipo": "externa"
+      }
+     },
+     {
       "id": "capag",
       "titulo": "Capacidade de pagamento",
       "unidade": "CAPAG",
@@ -90,6 +178,43 @@
       "fonte": "Tesouro Nacional (referência)",
       "texto": true,
       "ind": "capag_capacidade_pagamento"
+     },
+     {
+      "id": "despesa_pessoal_lrf",
+      "titulo": "Despesa com pessoal (LRF)",
+      "unidade": "% da RCL",
+      "casas": 1,
+      "sentido": "menor_melhor",
+      "fonte": "STN/SICONFI (RGF)",
+      "varUni": "p.p.",
+      "ind": "municipios_acima_alerta_lrf"
+     },
+     {
+      "id": "despesa_pessoal_lrf_estado",
+      "titulo": "Despesa com pessoal (LRF — Estado)",
+      "unidade": "% da RCL",
+      "fonte": "STN/SICONFI (RGF)",
+      "orgao": "Tesouro Nacional (SICONFI)",
+      "descricao": "LRF do Poder Executivo estadual; o indicador municipal aparece no cartão ao lado.",
+      "link": {
+       "id_fonte": "TO-FIS-05",
+       "url": "https://siconfi.tesouro.gov.br/siconfi/index.jsf",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "prestacao_contas_tce",
+      "titulo": "Prestação de contas municipais",
+      "unidade": "municípios auditados",
+      "sentido": "neutro",
+      "fonte": "TCE-TO (Portal do Cidadão)",
+      "orgao": "TCE-TO (Portal do Cidadão)",
+      "descricao": "Receitas, despesas e licitações dos municípios.",
+      "link": {
+       "id_fonte": "TO-CTL-01",
+       "url": "https://portaldocidadao.tceto.tc.br/",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -115,6 +240,19 @@
       "fonte": "SIM/SINASC (cálculo direto, sem correção de sub-registro)",
       "varUni": "‰",
       "ind": "mortalidade_infantil"
+     },
+     {
+      "id": "saude_estado",
+      "titulo": "Informações de saúde do Estado",
+      "unidade": "boletins",
+      "fonte": "SES-TO",
+      "orgao": "SES-TO",
+      "descricao": "Site da Secretaria da Saúde do Tocantins (sem página direta de boletim verificada).",
+      "link": {
+       "id_fonte": "TO-SAU-04",
+       "url": "https://www.to.gov.br/saude",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -157,6 +295,24 @@
       "ind": "saeb_portugues"
      },
      {
+      "id": "matriculas",
+      "titulo": "Matrículas na educação básica (todas as redes)",
+      "unidade": "matrículas",
+      "sentido": "neutro",
+      "fonte": "INEP (Censo Escolar)",
+      "ind": "matriculas_educacao_basica"
+     },
+     {
+      "id": "taxa_aprovacao",
+      "titulo": "Taxa de aprovação, anos iniciais (rede pública)",
+      "unidade": "%",
+      "casas": 1,
+      "sentido": "maior_melhor",
+      "fonte": "INEP (rede pública)",
+      "varUni": "p.p.",
+      "ind": "taxa_aprovacao_anos_iniciais"
+     },
+     {
       "id": "repasses_fnde",
       "titulo": "Repasses do FNDE",
       "fonte": "CGU (Portal da Transparência)",
@@ -165,6 +321,91 @@
       "ind": "repasses_fnde",
       "moeda": true,
       "sentido": "neutro"
+     },
+     {
+      "id": "programas_educacionais",
+      "titulo": "Programas educacionais do estado",
+      "unidade": "programas",
+      "fonte": "SEDUC-TO",
+      "orgao": "SEDUC-TO",
+      "descricao": "Divulgações e programas educacionais do Estado.",
+      "link": {
+       "id_fonte": "TO-EDU-05",
+       "url": "https://www.to.gov.br/seduc",
+       "tipo": "externa"
+      }
+     }
+    ]
+   },
+   {
+    "id": "gestao",
+    "nome": "Gestão e serviços",
+    "icone": "ph-buildings",
+    "itens": [
+     {
+      "id": "seguranca_publica",
+      "titulo": "Ocorrências de segurança pública",
+      "unidade": "casos",
+      "fonte": "SSP-TO",
+      "orgao": "SSP-TO",
+      "descricao": "Registros agregados de ocorrências de segurança pública.",
+      "link": {
+       "id_fonte": "TO-SEG-01",
+       "url": "https://www.to.gov.br/ssp/estatisticas/37s2impwz72k",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "turismo",
+      "titulo": "Fluxo e oferta turística",
+      "unidade": "visitantes",
+      "fonte": "ADETUC",
+      "orgao": "SECTUR-TO (Observatório do Turismo)",
+      "descricao": "Fluxo e oferta turística do Estado.",
+      "link": {
+       "id_fonte": "TO-TUR-01",
+       "url": "https://observatorio.turismo.to.gov.br/indicadores",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "obras_federais",
+      "titulo": "Obras federais em andamento",
+      "unidade": "obras",
+      "fonte": "DNIT",
+      "orgao": "DNIT",
+      "descricao": "Obras em rodovias federais no TO (o CSV aberto do DNIT não informa município).",
+      "link": {
+       "id_fonte": "TO-INF-01",
+       "url": "https://servicos.dnit.gov.br/dadosabertos/dataset/acompanhamento-de-obras",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "ouvidoria_cge",
+      "titulo": "Ouvidoria e controle interno",
+      "unidade": "manifestações",
+      "fonte": "CGE-TO",
+      "orgao": "CGE-TO",
+      "descricao": "Ouvidoria e controle interno: relatórios de gestão.",
+      "link": {
+       "id_fonte": "TO-CGE-01",
+       "url": "https://www.to.gov.br/cge/painel-de-monitoramento-da-ouvidoria/52jwsq37p59r",
+       "tipo": "externa"
+      }
+     },
+     {
+      "id": "atos_oficiais",
+      "titulo": "Atos oficiais publicados",
+      "unidade": "edições",
+      "fonte": "Diário Oficial do TO",
+      "orgao": "Diário Oficial do Estado",
+      "descricao": "Atos oficiais publicados em cada edição.",
+      "link": {
+       "id_fonte": "TO-ATO-01",
+       "url": "https://diariooficial.to.gov.br/",
+       "tipo": "externa"
+      }
      }
     ]
    }
@@ -221,6 +462,57 @@
       "sentido": "maior_melhor",
       "fonte": "IBGE (CEMPRE)",
       "ind": "empresas_atuantes"
+     },
+     {
+      "titulo": "Saldo de empregos formais",
+      "unidade": "vagas",
+      "sentido": "maior_melhor",
+      "fonte": "Novo CAGED",
+      "varUni": "vagas",
+      "ind": "saldo_emprego_caged"
+     },
+     {
+      "titulo": "Exportações municipais",
+      "unidade": "US$ mi",
+      "casas": 1,
+      "escala": 1e-6,
+      "sentido": "maior_melhor",
+      "fonte": "Comex Stat (FOB) · total dos municípios do Tocantins",
+      "ind": "exportacoes_comex"
+     }
+    ]
+   },
+   {
+    "id": "producao",
+    "nome": "Produção",
+    "icone": "ph-plant",
+    "itens": [
+     {
+      "titulo": "Valor da produção agrícola",
+      "sentido": "maior_melhor",
+      "fonte": "IBGE/PAM (soma dos municípios)",
+      "ind": "producao_agricola",
+      "moeda": true
+     },
+     {
+      "titulo": "Rebanho bovino",
+      "unidade": "cabeças",
+      "sentido": "neutro",
+      "fonte": "IBGE/PPM (soma dos municípios)",
+      "ind": "rebanho_bovino"
+     },
+     {
+      "titulo": "Informações do agronegócio do Estado",
+      "fonte": "SEAGRO-TO",
+      "unidade": "",
+      "sentido": "neutro",
+      "orgao": "SEAGRO-TO",
+      "descricao": "Site da Secretaria da Agricultura e Pecuária do Tocantins (sem página direta verificada).",
+      "link": {
+       "id_fonte": "TO-AGR-03",
+       "url": "https://www.to.gov.br/seagro",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -237,9 +529,23 @@
       "sentido": "maior_melhor"
      },
      {
+      "titulo": "Receita arrecadada no ano",
+      "fonte": "Portal da Transparência TO",
+      "ind": "receita_arrecadada_ano",
+      "moeda": true,
+      "sentido": "maior_melhor"
+     },
+     {
       "titulo": "Despesa paga no ano",
       "fonte": "Portal da Transparência TO (todos os Poderes)",
       "ind": "despesa_paga_ano",
+      "moeda": true,
+      "sentido": "neutro"
+     },
+     {
+      "titulo": "Despesa empenhada no ano",
+      "fonte": "Portal da Transparência TO (todos os Poderes)",
+      "ind": "despesa_empenhada_ano",
       "moeda": true,
       "sentido": "neutro"
      },
@@ -266,6 +572,34 @@
       "fonte": "STN/SICONFI (RGF, Poder Executivo)",
       "varUni": "p.p.",
       "ind": "despesa_pessoal_rcl"
+     },
+     {
+      "titulo": "Capacidade de pagamento",
+      "unidade": "CAPAG",
+      "sentido": "maior_melhor",
+      "fonte": "Tesouro Nacional (referência)",
+      "texto": true,
+      "ind": "capag_capacidade_pagamento"
+     },
+     {
+      "titulo": "Municípios acima do limite de alerta (pessoal, LRF)",
+      "unidade": "municípios",
+      "sentido": "menor_melhor",
+      "fonte": "STN/SICONFI (RGF)",
+      "ind": "municipios_acima_alerta_lrf"
+     },
+     {
+      "titulo": "Prestação de contas municipais",
+      "unidade": "municípios auditados",
+      "sentido": "neutro",
+      "fonte": "TCE-TO (Portal do Cidadão)",
+      "orgao": "TCE-TO (Portal do Cidadão)",
+      "descricao": "Receitas, despesas e licitações dos municípios.",
+      "link": {
+       "id_fonte": "TO-CTL-01",
+       "url": "https://portaldocidadao.tceto.tc.br/",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -289,6 +623,18 @@
       "fonte": "SIM/SINASC (cálculo direto, sem correção de sub-registro)",
       "varUni": "‰",
       "ind": "mortalidade_infantil"
+     },
+     {
+      "titulo": "Informações de saúde do Estado",
+      "unidade": "boletins",
+      "fonte": "SES-TO",
+      "orgao": "SES-TO",
+      "descricao": "Site da Secretaria da Saúde do Tocantins (sem página direta de boletim verificada).",
+      "link": {
+       "id_fonte": "TO-SAU-04",
+       "url": "https://www.to.gov.br/saude",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -328,6 +674,22 @@
       "ind": "saeb_portugues"
      },
      {
+      "titulo": "Matrículas na educação básica (todas as redes)",
+      "unidade": "matrículas",
+      "sentido": "neutro",
+      "fonte": "INEP (Censo Escolar)",
+      "ind": "matriculas_educacao_basica"
+     },
+     {
+      "titulo": "Taxa de aprovação, anos iniciais (rede pública)",
+      "unidade": "%",
+      "casas": 1,
+      "sentido": "maior_melhor",
+      "fonte": "INEP (rede pública)",
+      "varUni": "p.p.",
+      "ind": "taxa_aprovacao_anos_iniciais"
+     },
+     {
       "titulo": "Repasses do FNDE",
       "fonte": "CGU (Portal da Transparência)",
       "orgao": "FNDE",
@@ -335,6 +697,18 @@
       "ind": "repasses_fnde",
       "moeda": true,
       "sentido": "neutro"
+     },
+     {
+      "titulo": "Programas educacionais do estado",
+      "unidade": "programas",
+      "fonte": "SEDUC-TO",
+      "orgao": "SEDUC-TO",
+      "descricao": "Divulgações e programas educacionais do Estado.",
+      "link": {
+       "id_fonte": "TO-EDU-05",
+       "url": "https://www.to.gov.br/seduc",
+       "tipo": "externa"
+      }
      }
     ]
    },
@@ -690,6 +1064,28 @@
    ]
   },
   {
+   "sigla": "DNIT",
+   "nome": "Departamento Nacional de Infraestrutura de Transportes",
+   "esfera": "Federal",
+   "maturidade": {
+    "nivel": "Avançado",
+    "pct": 100,
+    "fontes": "1 fonte aberta · 0 apenas-link (grau A)",
+    "desc": "Acompanhamento de obras rodoviárias federais em CSV aberto no portal do DNIT."
+   },
+   "itens": [
+    {
+     "titulo": "Obras federais em andamento",
+     "unidade": "obras",
+     "fonte": "DNIT",
+     "orgao": "DNIT",
+     "descricao": "Obras federais em andamento no território; não inclui a malha estadual.",
+     "ind": "obras_federais_andamento",
+     "sentido": "neutro"
+    }
+   ]
+  },
+  {
    "sigla": "SEFAZ-TO",
    "nome": "Secretaria da Fazenda do Estado do Tocantins",
    "esfera": "Estadual",
@@ -865,6 +1261,56 @@
      "link": {
       "id_fonte": "TO-CGE-01",
       "url": "https://www.to.gov.br/cge/painel-de-monitoramento-da-ouvidoria/52jwsq37p59r",
+      "tipo": "externa"
+     }
+    }
+   ]
+  },
+  {
+   "sigla": "SSP-TO",
+   "nome": "Secretaria da Segurança Pública do Estado do Tocantins",
+   "esfera": "Estadual",
+   "maturidade": {
+    "nivel": "Inexistente",
+    "pct": 0,
+    "fontes": "0 fontes abertas · 1 apenas-link (grau D)",
+    "desc": "Estatísticas publicadas apenas em página institucional, sem API aberta."
+   },
+   "itens": [
+    {
+     "titulo": "Ocorrências de segurança pública",
+     "unidade": "casos",
+     "fonte": "SSP-TO",
+     "orgao": "SSP-TO",
+     "descricao": "Registros agregados de ocorrências de segurança pública.",
+     "link": {
+      "id_fonte": "TO-SEG-01",
+      "url": "https://www.to.gov.br/ssp/estatisticas/37s2impwz72k",
+      "tipo": "externa"
+     }
+    }
+   ]
+  },
+  {
+   "sigla": "SECTUR-TO",
+   "nome": "Secretaria do Turismo do Estado do Tocantins",
+   "esfera": "Estadual",
+   "maturidade": {
+    "nivel": "Inexistente",
+    "pct": 0,
+    "fontes": "0 fontes abertas · 1 apenas-link (grau D)",
+    "desc": "Indicadores do Observatório do Turismo disponíveis apenas para consulta web, sem API aberta."
+   },
+   "itens": [
+    {
+     "titulo": "Fluxo e oferta turística",
+     "unidade": "visitantes",
+     "fonte": "ADETUC",
+     "orgao": "SECTUR-TO (Observatório do Turismo)",
+     "descricao": "Fluxo e oferta turística do Estado.",
+     "link": {
+      "id_fonte": "TO-TUR-01",
+      "url": "https://observatorio.turismo.to.gov.br/indicadores",
       "tipo": "externa"
      }
     }
