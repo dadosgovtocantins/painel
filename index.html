@@ -122,11 +122,13 @@
                 <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
                 <input type="search" class="f-busca" placeholder="Filtrar indicador ou fonte…" aria-label="Filtrar indicador ou fonte" value="{{ filtroBusca }}" oninput="{{ aoFiltroBusca }}">
               </div>
-              <div class="f-tipo" role="group" aria-label="Filtrar por tipo de dado">
-                <sc-for list="{{ filtroTipos }}" as="ft">
-                  <button type="button" class="f-op" aria-pressed="{{ ft.ativo }}" data-tipo="{{ ft.id }}" onclick="{{ aoFiltroTipo }}">{{ ft.rotulo }}</button>
-                </sc-for>
-              </div>
+              <sc-if value="{{ temFiltroTipo }}">
+                <div class="f-tipo" role="group" aria-label="Filtrar por tipo de dado">
+                  <sc-for list="{{ filtroTipos }}" as="ft">
+                    <button type="button" class="f-op" aria-pressed="{{ ft.ativo }}" data-tipo="{{ ft.id }}" onclick="{{ aoFiltroTipo }}">{{ ft.rotulo }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
               <select class="f-sel" aria-label="Filtrar por categoria" value="{{ filtroCategoria }}" onchange="{{ aoFiltroCategoria }}">
                 <sc-for list="{{ opcoesCategoria }}" as="oc"><option value="{{ oc.id }}" label="{{ oc.rotulo }}"></option></sc-for>
               </select>
@@ -600,11 +602,13 @@ class Component extends DCLogic {
     }
 
     const temFiltros = !!dados && (aba === "municipio" || aba === "estado");
+    const temFiltroTipo = temFiltros && blocos.some((b) => b.itens.some((c) => c.temLink));
+    const tipoAtivo = temFiltroTipo ? filtroTipo : "todos";
     const opcoesCategoria = [{ id: "todas", rotulo: "Todas as categorias" }, ...blocos.map((b) => ({ id: b.id, rotulo: b.nome }))];
     const catValida = opcoesCategoria.some((o) => o.id === filtroCategoria) ? filtroCategoria : "todas";
-    const temFiltroAtivo = temFiltros && (!!filtroBusca.trim() || filtroTipo !== "todos" || catValida !== "todas");
+    const temFiltroAtivo = temFiltros && (!!filtroBusca.trim() || tipoAtivo !== "todos" || catValida !== "todas");
     const blocosFiltrados = temFiltroAtivo
-      ? PainelLogica.filtrarBlocos(blocos, { busca: filtroBusca, tipo: filtroTipo, categoria: catValida })
+      ? PainelLogica.filtrarBlocos(blocos, { busca: filtroBusca, tipo: tipoAtivo, categoria: catValida })
       : blocos;
     const semCartoesFiltrados = temFiltroAtivo && blocosFiltrados.length === 0;
 
@@ -667,8 +671,8 @@ class Component extends DCLogic {
       mostrarBandeira: this.props.mostrarBandeira !== false,
       aba, cod, cab, orgao,
       cartoes,
-      temFiltros, filtroBusca, filtroCategoria: catValida, opcoesCategoria, temFiltroAtivo, semCartoesFiltrados,
-      filtroTipos: Component.FILTRO_TIPOS.map((ft) => ({ ...ft, ativo: ft.id === filtroTipo })),
+      temFiltros, temFiltroTipo, filtroBusca, filtroCategoria: catValida, opcoesCategoria, temFiltroAtivo, semCartoesFiltrados,
+      filtroTipos: Component.FILTRO_TIPOS.map((ft) => ({ ...ft, ativo: ft.id === tipoAtivo })),
       rkAberto, rk, rkBusca, rkPeriodo, rkPorte, rkRecorte,
       temCategorias: telas.length > 1,
       grupos: telas.map((t, i) => ({ ativo: i === tela, itens: t.blocos.map((b) => ({ nome: b.nome, icone: b.icone, tela: i, atual: i === tela })) })),
