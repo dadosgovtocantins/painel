@@ -16,7 +16,7 @@
   <sc-helmet>
     <link rel="stylesheet" href="./src/ui/vendor/inter/fonts.css">
     <link rel="stylesheet" href="./src/ui/vendor/phosphor/style.css">
-    <link rel="stylesheet" href="./src/ui/css/painel.css?v=79564902">
+    <link rel="stylesheet" href="./src/ui/css/painel.css?v=a52fbda1">
   </sc-helmet>
 
   <div class="painel" data-visao="{{ aba }}" data-tema="{{ tema }}" data-densidade="{{ densidade }}">
@@ -193,23 +193,38 @@
             <h2>{{ tituloCorpo }}</h2>
             <sc-if value="{{ avisoDados }}"><span class="tag">{{ avisoDados }}</span></sc-if>
           </div>
-          <sc-if value="{{ temFiltros }}">
-            <div class="filtros" role="search" aria-label="Filtrar indicadores">
-              <div class="f-busca-wrap">
-                <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-                <input type="search" class="f-busca" placeholder="Filtrar indicador ou fonte…" aria-label="Filtrar indicador ou fonte" value="{{ filtroBusca }}" oninput="{{ aoFiltroBusca }}">
-              </div>
-              <sc-if value="{{ temFiltroTipo }}">
-                <div class="f-tipo" role="group" aria-label="Filtrar por tipo de dado">
-                  <sc-for list="{{ filtroTipos }}" as="ft">
-                    <button type="button" class="f-op" aria-pressed="{{ ft.ativo }}" data-tipo="{{ ft.id }}" onclick="{{ aoFiltroTipo }}">{{ ft.rotulo }}</button>
-                  </sc-for>
+          <sc-if value="{{ temBarraSuperior }}">
+            <div class="barra-cats">
+              <sc-if value="{{ temFiltros }}">
+                <div class="filtros" role="search" aria-label="Filtrar indicadores">
+                  <div class="f-busca-wrap">
+                    <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" class="f-busca" placeholder="Filtrar indicador ou fonte…" aria-label="Filtrar indicador ou fonte" value="{{ filtroBusca }}" oninput="{{ aoFiltroBusca }}">
+                  </div>
+                  <sc-if value="{{ temFiltroTipo }}">
+                    <div class="f-tipo" role="group" aria-label="Filtrar por tipo de dado">
+                      <sc-for list="{{ filtroTipos }}" as="ft">
+                        <button type="button" class="f-op" aria-pressed="{{ ft.ativo }}" data-tipo="{{ ft.id }}" onclick="{{ aoFiltroTipo }}">{{ ft.rotulo }}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <select class="f-sel" aria-label="Filtrar por categoria" value="{{ filtroCategoria }}" onchange="{{ aoFiltroCategoria }}">
+                    <sc-for list="{{ opcoesCategoria }}" as="oc"><option value="{{ oc.id }}" label="{{ oc.rotulo }}"></option></sc-for>
+                  </select>
+                  <sc-if value="{{ temFiltroAtivo }}"><button type="button" class="f-limpar" onclick="{{ aoLimparFiltros }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar</button></sc-if>
                 </div>
               </sc-if>
-              <select class="f-sel" aria-label="Filtrar por categoria" value="{{ filtroCategoria }}" onchange="{{ aoFiltroCategoria }}">
-                <sc-for list="{{ opcoesCategoria }}" as="oc"><option value="{{ oc.id }}" label="{{ oc.rotulo }}"></option></sc-for>
-              </select>
-              <sc-if value="{{ temFiltroAtivo }}"><button type="button" class="f-limpar" onclick="{{ aoLimparFiltros }}"><i class="ph ph-x" aria-hidden="true"></i>Limpar</button></sc-if>
+              <sc-if value="{{ temCategorias }}">
+                <nav class="categorias" aria-label="Categorias de indicadores">
+                  <sc-for list="{{ grupos }}" as="g">
+                    <div class="cat-grupo" data-ativo="{{ g.ativo }}">
+                      <sc-for list="{{ g.itens }}" as="k">
+                        <button type="button" class="cat" aria-current="{{ k.atual }}" data-tela="{{ k.tela }}" onclick="{{ aoCategoria }}"><i class="ph {{ k.icone }}" aria-hidden="true"></i><span>{{ k.nome }}</span></button>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </nav>
+              </sc-if>
             </div>
           </sc-if>
           <sc-if value="{{ semCartoesFiltrados }}">
@@ -234,18 +249,6 @@
               </article>
             </sc-for>
           </div>
-          <sc-if value="{{ temCategorias }}">
-            <nav class="categorias" aria-label="Categorias de indicadores">
-              <span class="cat-rot">Ver outras categorias</span>
-              <sc-for list="{{ grupos }}" as="g">
-                <div class="cat-grupo" data-ativo="{{ g.ativo }}">
-                  <sc-for list="{{ g.itens }}" as="k">
-                    <button type="button" class="cat" aria-current="{{ k.atual }}" data-tela="{{ k.tela }}" onclick="{{ aoCategoria }}"><i class="ph {{ k.icone }}" aria-hidden="true"></i>{{ k.nome }}</button>
-                  </sc-for>
-                </div>
-              </sc-for>
-            </nav>
-          </sc-if>
           <p class="sr" aria-live="polite">{{ telaAnuncio }}</p>
           </sc-if>
         </main>
@@ -794,6 +797,7 @@ class Component extends DCLogic {
       mostrarBandeira: this.props.mostrarBandeira !== false,
       aba, cod, cab, orgao,
       cartoes,
+      temBarraSuperior: temFiltros || telas.length > 1,
       temFiltros, temFiltroTipo, filtroBusca, filtroCategoria: catValida, opcoesCategoria, temFiltroAtivo, semCartoesFiltrados,
       filtroTipos: Component.FILTRO_TIPOS.map((ft) => ({ ...ft, ativo: ft.id === tipoAtivo })),
       rkAberto, rk, rkPagina, rkAbaInd: indRankingAtivo, opcoesIndicadorRanking,
